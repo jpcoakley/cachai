@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Cachai? Chilean slang trainer</title>
+<link rel="icon" href="icons/avocado.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#EDF0E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131917" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cachai">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="claude:search" content="A study app for Chilean Spanish slang (chilenismos). You flip through flashcards, mark each word as known or still learning, and browse a searchable list with meanings and example sentences. Flat, calm look in sage, avocado green and wine red, with illustrations of the Andes, a moai, a cow, grapes and an avocado. Also a vocabulary tracker, modismos chilenos deck, or Spanish slang quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600;700;800;900&family=Funnel+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* Chilean field-guide design system
+   Idea: flat, calm, modern. Colors come from Chilean things: avocado, carmenere grapes, Andes slate, copper, snow.
+   No shadows. Hairline borders, capsule controls, flat geometric illustrations (avocado, moai, Andes, grapes, cow).
+   Layout: header, landscape strip with progress, then Practice (one card + deck panel) or the full list. */
+:root{
+  --bg:#EDF0E7;          /* pale sage */
+  --surface:#FBFCF8;
+  --surface-2:#E3E8DC;
+  --ink:#1E2926;         /* pine charcoal */
+  --ink-2:#5A6862;
+  --line:#C9D1C4;
+  --accent:#7A2848;      /* carmenere */
+  --on-accent:#FFFFFF;
+  --know:#5F7F34;        /* avocado */
+  --on-know:#FFFFFF;
+  --learn:#F0DDBD;       /* copper tint */
+  --on-learn:#7A421A;
+  --learn-solid:#B8682F; /* copper */
+  /* illustration palette */
+  --avo-skin:#3F5A2A; --avo-flesh:#D3DD8C; --pit:#7A4A2A;
+  --stone:#8C918E; --stone-d:#5F6563;
+  --andes:#4F7892; --andes-far:#A3B8C5; --snow:#F7F8F4; --sky:#DCE8EA; --sun:#E0A458;
+  --grape:#6B2A55; --leaf:#6E8B3D; --hide:#F3EFE3; --spot:#2E2A27; --snout:#D7A08C; --aji:#B5372B; --teal:#2E7D77; --pitch:#2F6B4F;
+  --display:"Red Hat Display","Funnel Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --body:"Funnel Sans","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r-lg:24px; --r-md:16px; --r-pill:999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#131917;--surface:#1B2320;--surface-2:#26302B;--ink:#ECEFE5;--ink-2:#A3AFA7;--line:#34413A;
+    --accent:#E08AA8;--on-accent:#2A0E1A;--know:#A9C46A;--on-know:#1A2410;--learn:#4A3520;--on-learn:#F0C48F;--learn-solid:#D98A4E;
+    --sky:#1E2E36;--andes:#3F6379;--andes-far:#5C7686;--hide:#E6E1D3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131917;--surface:#1B2320;--surface-2:#26302B;--ink:#ECEFE5;--ink-2:#A3AFA7;--line:#34413A;
+  --accent:#E08AA8;--on-accent:#2A0E1A;--know:#A9C46A;--on-know:#1A2410;--learn:#4A3520;--on-learn:#F0C48F;--learn-solid:#D98A4E;
+  --sky:#1E2E36;--andes:#3F6379;--andes-far:#5C7686;--hide:#E6E1D3;
+  color-scheme:dark;
+}
+[data-c="basics"]{--cat:var(--leaf)}
+[data-c="react"]{--cat:var(--learn-solid)}
+[data-c="people"]{--cat:var(--stone)}
+[data-c="carrete"]{--cat:var(--grape)}
+[data-c="plata"]{--cat:var(--pit)}
+[data-c="city"]{--cat:var(--andes)}
+[data-c="habla"]{--cat:var(--teal)}
+[data-c="spicy"]{--cat:var(--aji)}
+[data-c="sports"]{--cat:var(--pitch)}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--andes);outline-offset:2px;border-radius:10px}
+.wrap{max-width:1060px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(72px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:20px}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0;margin:-12px 0;box-shadow:0 1px 0 var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:52px;height:52px;flex:none}
+h1{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;margin:0;letter-spacing:-.02em}
+.tag{margin:6px 0 0;color:var(--ink-2);font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:var(--r-pill)}
+.tabs a{padding:9px 20px;border-radius:var(--r-pill);text-decoration:none;color:var(--ink-2);font-weight:600;font-size:15px}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+
+.lib-bar{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}
+.lib-bar .search{flex:1 1 240px;padding:10px 18px}
+.lib-bar .filters{min-width:0}
+/* Progress with landscape */
+.progress{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column}
+.scene{display:block;width:100%;height:132px}
+.progress-in{padding:18px 24px 20px;display:flex;flex-direction:column;gap:12px}
+.progress-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+.big{font-family:var(--display);font-weight:600;font-size:20px}
+.big b{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-right:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend b{color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.dot.k{background:var(--know)}.dot.l{background:var(--learn-solid)}.dot.n{background:var(--line)}
+.bar{display:flex;height:10px;border-radius:var(--r-pill);overflow:hidden;background:var(--surface-2)}
+.bar i{display:block;height:100%;transition:width .3s ease}
+.bar .k{background:var(--know)}.bar .l{background:var(--learn-solid)}
+.sync{font-size:14px;color:var(--ink-2)}
+
+/* Practice */
+.practice{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{--cat:var(--leaf);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;min-height:460px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.1em}
+.card-head .num{font-variant-numeric:tabular-nums}
+.card-body{flex:1;padding:28px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 20px;align-items:center}
+.card-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card-art{width:132px;height:132px;flex:none;align-self:start;background:var(--surface-2);border-radius:50%;padding:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:600;padding:3px 11px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink-2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.cc{color:var(--ink)}
+.chip.cc::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cat)}
+.chip.ig{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.chip.v{background:transparent;box-shadow:inset 0 0 0 1px var(--aji);color:var(--aji)}
+.chip.l{background:var(--learn);color:var(--on-learn)}
+.term-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.term{font-family:var(--display);font-weight:800;font-size:clamp(36px,6.500vw,58px);line-height:1.04;letter-spacing:-.025em;margin:0;text-wrap:balance;overflow-wrap:normal;word-break:normal;hyphens:manual;max-width:100%}
+.say{display:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);place-items:center;flex:none}
+.has-tts .say{display:grid}
+.say.playing{background:var(--know);border-color:var(--know);color:var(--on-know)}
+.ex .say{display:none;width:30px;height:30px;vertical-align:-8px;margin-right:8px}
+.has-tts .ex .say{display:inline-grid}
+.ex .say svg{width:14px;height:14px}
+.install{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-pill);padding:9px 16px;font-weight:600;font-size:15px;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.install:hover{background:var(--surface-2)}
+.install svg{width:20px;height:20px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.say svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.say:hover{background:var(--surface-2)}
+.answer{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:16px}
+.meaning{font-size:21px;font-weight:600;margin:0;max-width:32em;line-height:1.35}
+.ex{margin:0;padding-left:14px;border-left:3px solid var(--cat,var(--leaf))}
+.ex .es{font-style:italic}
+.ex .en{color:var(--ink-2);font-size:16px}
+.prompt{color:var(--ink-2);margin:0;max-width:30em}
+.card-actions{display:flex;flex-wrap:wrap;gap:10px;padding:16px 24px 20px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-pill);padding:12px 22px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;transition:background .12s,filter .12s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);flex:1}
+.btn.know{background:var(--know);border-color:var(--know);color:var(--on-know);flex:1}
+.btn.learn{background:var(--learn);border-color:var(--learn);color:var(--on-learn);flex:1}
+.btn.primary:hover,.btn.know:hover,.btn.learn:hover{filter:brightness(1.08)}
+.btn small{font-weight:500;font-size:14px;opacity:.85}
+kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:5px;padding:0 6px;opacity:.65}
+.done{display:flex;flex-direction:column;text-align:center;align-items:center;justify-content:center;gap:12px}
+.done h2{font-family:var(--display);font-weight:800;font-size:32px;margin:0;letter-spacing:-.02em}
+
+.side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;display:flex;flex-direction:column;gap:12px}
+.side h2{font-family:var(--display);font-weight:700;font-size:20px;margin:0}
+.side p{margin:0;font-size:15px;color:var(--ink-2)}
+.cats{display:flex;flex-direction:column;gap:4px}
+.cat{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;border-radius:14px;padding:8px 10px}
+.cat .ci{width:30px;height:30px;grid-row:1/3}
+.cat:hover{background:var(--surface-2)}
+.cat[aria-pressed="true"]{border-color:var(--ink);background:var(--surface-2)}
+.cat .name{font-weight:600;font-size:16px}
+.cat .n{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.cat .bar{grid-column:2/-1;height:5px}
+
+/* Library */
+.lib-head{display:flex;flex-direction:column;gap:12px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search,select{padding:12px 18px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);max-width:100%}
+.search{flex:1 1 220px;min-width:0}
+.search::placeholder{color:var(--ink-2)}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.f{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-pill);padding:7px 16px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.f[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.toggle input{width:18px;height:18px;accent-color:var(--know)}
+.list{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.row{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:var(--r-md);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:start}
+.row[data-s="k"]{border-left-color:var(--know)}
+.row[data-s="l"]{border-left-color:var(--learn-solid)}
+.row-main{display:flex;flex-direction:column;gap:7px;min-width:0}
+.row-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.row h3{font-family:var(--display);font-weight:700;font-size:22px;margin:0 4px 0 0;letter-spacing:-.01em;overflow-wrap:normal;word-break:normal;hyphens:manual;max-width:100%}
+.row .say{width:32px;height:32px}
+.row .say svg{width:15px;height:15px}
+.row .m{margin:0;font-weight:500}
+.row .ex{font-size:16px}
+.hide-m .row:not(.open) .secret{filter:blur(6px);user-select:none;cursor:pointer}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r-pill);overflow:hidden;flex:none}
+.seg button{border:0;background:var(--surface);padding:9px 16px;font-weight:600;font-size:14px;min-height:42px;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{background:var(--surface-2)}
+.seg button[data-s="k"][aria-pressed="true"]{background:var(--know);color:var(--on-know)}
+.seg button[data-s="l"][aria-pressed="true"]{background:var(--learn);color:var(--on-learn)}
+.empty{padding:32px;text-align:center;color:var(--ink-2);background:var(--surface);border:1px dashed var(--line);border-radius:var(--r-md)}
+.foot{font-size:14px;color:var(--ink-2);max-width:65ch;margin:0}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .practice{grid-template-columns:1fr}
+  .card{min-height:420px}
+  .card-body{grid-template-columns:1fr}
+  .card-art{width:84px;height:84px;padding:14px;order:-1}
+  .scene{height:96px}
+  .row{grid-template-columns:1fr}
+  .seg{width:100%}.seg button{flex:1}
+  .tabs{width:100%}.tabs a{flex:1;text-align:center}
+  .top-actions{width:100%}
+  .top{gap:10px}
+  .tag{display:none}
+  .logo{width:40px;height:40px}
+  h1{font-size:30px}
+  .lib-bar .search{flex-basis:100%}
+  .lib-bar .filters{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
+  .lib-bar .f{flex:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Chile view */
+.chile{display:flex;flex-direction:column;gap:28px}
+.sub{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:var(--r-pill);align-self:flex-start;max-width:100%}
+.sub button{border:0;background:transparent;padding:8px 18px;border-radius:var(--r-pill);font-weight:600;font-size:15px;color:var(--ink-2)}
+.sub button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.quiz-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.1em;margin:0}
+.score{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.q{font-family:var(--display);font-weight:700;font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px;text-align:left;font-weight:600;font-size:16px;min-height:52px}
+.opt:hover:not(:disabled){background:var(--surface-2)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--know);border-color:var(--know);color:var(--on-know)}
+.opt.wrong{background:var(--learn);border-color:var(--learn-solid);color:var(--on-learn)}
+.quiz-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:50px}
+.quiz-foot p{margin:0;color:var(--ink-2);max-width:46em}
+.sec-head{display:flex;flex-direction:column;gap:4px}
+.sec-head h2{font-family:var(--display);font-weight:800;font-size:28px;margin:0;letter-spacing:-.01em}
+.sec-head p{margin:0;color:var(--ink-2);max-width:62ch}
+.regions{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.region{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);display:grid;grid-template-columns:64px minmax(0,1fr);overflow:hidden}
+.region-rail{background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 4px;border-right:1px solid var(--line)}
+.region-rail .rn{font-family:var(--display);font-weight:800;font-size:20px;line-height:1}
+.region-rail .zone{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.region-body{padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.region-body h3{font-family:var(--display);font-weight:700;font-size:21px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;color:var(--ink-2)}
+.meta b{color:var(--ink);font-weight:600}
+.provs{display:flex;flex-wrap:wrap;gap:6px}
+.prov{font-size:13px;padding:3px 10px;border-radius:var(--r-pill);background:var(--surface-2)}
+.prov span{color:var(--ink-2)}
+.cities{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.cities b{font-weight:600}
+.clubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.club{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column}
+.club-head{display:flex;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.crest{width:46px;height:46px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.club-head h3{font-family:var(--display);font-weight:800;font-size:21px;margin:0;line-height:1.15}
+.club-head .nick{font-size:14px;color:var(--ink-2)}
+.pos{margin-left:auto;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.pos b{display:block;font-family:var(--display);font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.01em;text-transform:none;line-height:1}
+.form{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:var(--r-pill);margin-top:4px;text-transform:none;letter-spacing:0}
+.form.top{background:var(--know);color:var(--on-know)}
+.form.up{background:#DCE7C8;color:#33501A}
+.form.mid{background:var(--surface-2);color:var(--ink-2)}
+.form.low{background:var(--learn);color:var(--on-learn)}
+.club-body{padding:14px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px}
+.fact{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fact .k{font-size:12px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em}
+.fact .v{font-size:15px;font-weight:500}
+.fact.wide{grid-column:1/-1}
+.cap{display:flex;align-items:center;gap:10px}
+.cap .bar{flex:1;height:8px}
+.cap .bar i{background:var(--andes)}
+.cap .num{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;white-space:nowrap}
+.nfl{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.nfl .v b{font-weight:700}
+.club-say{font-size:14px;color:var(--ink-2);margin:0}
+.src{font-size:13px;color:var(--ink-2)}
+.src a{color:inherit}
+@media (max-width:760px){
+  .opts{grid-template-columns:1fr}
+  .clubs{grid-template-columns:1fr}
+  .region{grid-template-columns:52px minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-avocado" viewBox="0 0 64 64">
+    <path style="fill:var(--avo-skin)" d="M32 5c-9 0-14 9-15 18-1 7-6 11-6 20 0 11 9 17 21 17s21-6 21-17c0-9-5-13-6-20-1-9-6-18-15-18z"/>
+    <path style="fill:var(--avo-flesh)" d="M32 10c-6 0-10 7-11 14-1 7-5 11-5 19 0 8 7 12 16 12s16-4 16-12c0-8-4-12-5-19-1-7-5-14-11-14z"/>
+    <circle style="fill:var(--pit)" cx="32" cy="41" r="9.500"/>
+  </symbol>
+  <symbol id="i-moai" viewBox="0 0 64 64">
+    <rect style="fill:var(--stone-d)" x="15" y="24" width="5" height="16" rx="2"/>
+    <rect style="fill:var(--stone-d)" x="44" y="24" width="5" height="16" rx="2"/>
+    <path style="fill:var(--stone)" d="M22 6h20l3 34-4 5v15H23V45l-4-5z"/>
+    <rect style="fill:var(--stone-d)" x="20" y="18" width="24" height="5"/>
+    <path style="fill:var(--stone-d)" d="M30 23h4l4 15H26z"/>
+    <rect style="fill:var(--stone-d)" x="26" y="44" width="12" height="3" rx="1"/>
+  </symbol>
+  <symbol id="i-mountains" viewBox="0 0 64 64">
+    <polygon style="fill:var(--andes-far)" points="2,54 22,20 42,54"/>
+    <polygon style="fill:var(--snow)" points="22,20 16.500,29.500 20,28 22,31 24.500,28 27.500,29.500"/>
+    <polygon style="fill:var(--andes)" points="20,54 42,10 62,54"/>
+    <polygon style="fill:var(--snow)" points="42,10 35,24 39,22 42,26 45.500,22 48.500,24.500"/>
+    <rect style="fill:var(--leaf)" x="2" y="54" width="60" height="4" rx="2"/>
+  </symbol>
+  <symbol id="i-grapes" viewBox="0 0 64 64">
+    <path style="fill:none;stroke:var(--pit);stroke-width:3;stroke-linecap:round" d="M32 22V9"/>
+    <path style="fill:var(--leaf)" d="M33 13c5-9 17-8 20-3-4 7-13 10-20 3z"/>
+    <g style="fill:var(--grape)"><circle cx="19" cy="28" r="7"/><circle cx="32" cy="28" r="7"/><circle cx="45" cy="28" r="7"/><circle cx="25.500" cy="40" r="7"/><circle cx="38.500" cy="40" r="7"/><circle cx="32" cy="52" r="7"/></g>
+  </symbol>
+  <symbol id="i-cow" viewBox="0 0 64 64">
+    <path style="fill:var(--pit)" d="M17 14c-5-1-7-5-6-9 3 3 6 4 10 5zM47 14c5-1 7-5 6-9-3 3-6 4-10 5z"/>
+    <ellipse style="fill:var(--spot)" cx="10" cy="24" rx="8" ry="5"/>
+    <ellipse style="fill:var(--spot)" cx="54" cy="24" rx="8" ry="5"/>
+    <rect style="fill:var(--hide);stroke:var(--stone-d);stroke-width:1.500" x="15" y="10" width="34" height="46" rx="16"/>
+    <path style="fill:var(--spot)" d="M36 11h4c5 1 8 5 9 10v8c-7 2-14-3-14-10z"/>
+    <ellipse style="fill:var(--snout)" cx="32" cy="47" rx="15" ry="9.500"/>
+    <circle style="fill:var(--spot)" cx="26" cy="47" r="2.200"/><circle style="fill:var(--spot)" cx="38" cy="47" r="2.200"/>
+    <circle style="fill:var(--spot)" cx="24" cy="29" r="2.600"/><circle style="fill:var(--hide)" cx="41" cy="29" r="2.600"/>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 64 64">
+    <circle style="fill:var(--andes)" cx="32" cy="32" r="27"/>
+    <polygon style="fill:var(--snow)" points="32,13 36.700,25.500 50,26.200 39.600,34.500 43.100,47.400 32,40.100 20.900,47.400 24.400,34.500 14,26.200 27.300,25.500"/>
+  </symbol>
+  <symbol id="i-speech" viewBox="0 0 64 64">
+    <path style="fill:var(--teal)" d="M14 10h36a8 8 0 018 8v20a8 8 0 01-8 8H30L18 57V46h-4a8 8 0 01-8-8V18a8 8 0 018-8z"/>
+    <text x="32" y="35" text-anchor="middle" style="fill:var(--snow);font:800 20px var(--display)">po</text>
+  </symbol>
+  <symbol id="i-aji" viewBox="0 0 64 64">
+    <path style="fill:var(--aji)" d="M20 18c-2 18 8 34 30 40 4-12-6-34-20-42z"/>
+    <path style="fill:none;stroke:var(--leaf);stroke-width:4;stroke-linecap:round" d="M25 17c-2-4-1-8 3-11"/>
+  </symbol>
+  <symbol id="i-ball" viewBox="0 0 64 64">
+    <clipPath id="ballclip"><circle cx="32" cy="32" r="25"/></clipPath>
+    <circle style="fill:var(--snow)" cx="32" cy="32" r="25"/>
+    <g clip-path="url(#ballclip)" style="fill:var(--ink)"><polygon points="32.0,22.5 41.0,29.1 37.6,39.7 26.4,39.7 23.0,29.1"/><polygon points="37.3,-2.3 40.6,7.8 32.0,14.0 23.4,7.8 26.7,-2.3"/><polygon points="66.2,26.4 57.7,32.7 49.1,26.4 52.4,16.4 63.0,16.4"/><polygon points="47.9,62.8 39.3,56.6 42.6,46.6 53.2,46.6 56.4,56.6"/><polygon points="7.6,56.6 10.8,46.6 21.4,46.6 24.7,56.6 16.1,62.8"/><polygon points="1.0,16.4 11.6,16.4 14.9,26.4 6.3,32.7 -2.2,26.4"/></g>
+    <path style="fill:none;stroke:var(--ink);stroke-width:2" d="M32.0 23.0L32.0 14.0M40.6 29.2L49.1 26.4M37.3 39.3L42.6 46.6M26.7 39.3L21.4 46.6M23.4 29.2L14.9 26.4"/>
+    <circle style="fill:none;stroke:var(--ink);stroke-width:2.5" cx="32" cy="32" r="25"/>
+  </symbol>
+  <symbol id="i-saved" viewBox="0 0 64 64">
+    <path style="fill:var(--accent)" d="M18 8h28a4 4 0 014 4v44L32 44 14 56V12a4 4 0 014-4z"/>
+  </symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" aria-hidden="true"><use href="#i-avocado"/></svg>
+      <div>
+        <h1>¿Cachai?</h1>
+        <p class="tag">Chilean slang, sorted by what you know</p>
+      </div>
+    </div>
+    <div class="top-actions">
+    <button class="install" id="install" type="button" hidden><svg aria-hidden="true"><use href="#i-avocado"/></svg><span>Install app</span></button>
+    <nav class="tabs" aria-label="Views">
+      <a href="#practice" id="tab-practice">Practice</a>
+      <a href="#library" id="tab-library">All slang</a>
+      <a href="#chile" id="tab-chile">Chile</a>
+    </nav>
+    </div>
+    <div class="lib-bar" id="lib-bar" hidden>
+      <input class="search" id="q" type="search" placeholder="Search a word or meaning" aria-label="Search slang">
+      <div class="filters" id="filters"></div>
+    </div>
+  </header>
+
+  <section class="progress" id="progress" aria-label="Your progress">
+    <svg class="scene" viewBox="0 0 1000 150" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The Andes with a moai, a cow and a vineyard">
+      <rect style="fill:var(--sky)" width="1000" height="150"/>
+      <circle style="fill:var(--sun)" cx="806" cy="40" r="20"/>
+      <polygon style="fill:var(--andes-far)" points="0,150 0,96 70,62 130,88 210,36 290,84 360,54 450,96 520,42 600,90 690,28 780,86 860,56 930,84 1000,62 1000,150"/>
+      <g style="fill:var(--snow)"><polygon points="210,36 193,57 204,53 211,62 219,53 229,57"/><polygon points="520,42 504,62 514,58 521,67 529,58 538,62"/><polygon points="690,28 672,50 684,46 691,56 699,46 710,50"/></g>
+      <polygon style="fill:var(--andes)" points="0,150 0,114 120,86 240,114 380,80 520,118 640,90 780,120 900,94 1000,112 1000,150"/>
+      <path style="fill:var(--leaf)" d="M0 150v-24c160-20 330-20 500-5s340 13 500-5v34z"/>
+      <g style="fill:none;stroke:var(--avo-skin);stroke-width:4;stroke-linecap:round;stroke-dasharray:10 9"><path d="M700 128h270"/><path d="M684 139h300"/></g>
+      <use href="#i-moai" x="96" y="70" width="60" height="60"/>
+      <use href="#i-moai" x="160" y="84" width="44" height="44"/>
+      <use href="#i-cow" x="420" y="92" width="46" height="46"/>
+      <use href="#i-grapes" x="748" y="96" width="34" height="34"/>
+      <use href="#i-grapes" x="842" y="100" width="34" height="34"/>
+      <use href="#i-avocado" x="560" y="106" width="30" height="30"/>
+    </svg>
+    <div class="progress-in">
+    <div class="progress-row">
+      <div class="big"><b id="n-k">0</b> of <span id="n-all">0</span> lo cacho</div>
+      <div class="legend">
+        <span><i class="dot k"></i>Know <b id="lg-k">0</b></span>
+        <span><i class="dot l"></i>Learning <b id="lg-l">0</b></span>
+        <span><i class="dot n"></i>Not sorted <b id="lg-n">0</b></span>
+      </div>
+    </div>
+    <div class="bar" role="img" id="main-bar" aria-label="Progress"><i class="k" id="bar-k"></i><i class="l" id="bar-l"></i></div>
+    <div class="sync" id="sync">Progress is saved on this device.</div>
+    </div>
+  </section>
+
+  <main>
+    <section id="view-practice" class="practice">
+      <article class="card" id="card" aria-live="polite"></article>
+      <aside class="side">
+        <h2>Pick a deck</h2>
+        <p>Practice shows words you have not marked as known. Unsorted words come first.</p>
+        <div class="cats" id="cats"></div>
+      </aside>
+    </section>
+
+    <section id="view-library" hidden>
+      <div class="lib-head">
+        <div class="controls">
+          <select id="cat-sel" aria-label="Category"></select>
+          <label class="toggle" for="hide"><input type="checkbox" id="hide"> Hide meanings</label>
+        </div>
+      </div>
+      <ul class="list" id="list" style="margin-top:14px"></ul>
+    </section>
+
+    <section id="view-chile" class="chile" hidden>
+      <div class="quiz" id="quiz" aria-live="polite"></div>
+      <div class="sub" role="group" aria-label="Chile topics">
+        <button type="button" data-sub="regions" aria-pressed="true">Regions and cities</button>
+        <button type="button" data-sub="clubs" aria-pressed="false">Fútbol clubs</button>
+      </div>
+      <div id="sub-regions">
+        <div class="sec-head" style="margin-bottom:14px">
+          <h2>16 regions, north to south</h2>
+          <p>Chile is split into 16 regions, then 56 provinces, then communes. Locals still call many regions by their old Roman numerals, like "la Quinta" for Valparaíso.</p>
+        </div>
+        <ol class="regions" id="regions"></ol>
+      </div>
+      <div id="sub-clubs" hidden>
+        <div class="sec-head" style="margin-bottom:14px">
+          <h2>Liga de Primera 2026</h2>
+          <p>The 16 top-flight clubs, in order of the final 2026 table. Colo-Colo won its 35th title. Unión La Calera and Universidad de Concepción went down, and Cobreloa comes up for 2027. The NFL cousin is my own pairing, based on each club's identity and fan base.</p>
+        </div>
+        <div class="clubs" id="clubs"></div>
+        <p class="src" style="margin-top:14px">Stadiums and capacities from the 2026 Liga de Primera listing. Final table as of the last matchday, 6 December 2026.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot" id="foot">Words tagged "From your saves" came from the reels in your Instagram Slang collection. The rest were added from the sites you sent and other Chilean slang references. Groserías are included because you will hear them constantly, so it helps to recognize them.</p>
+</div>
+
+<script>
+const ICON = {all:"mountains",ig:"saved",basics:"avocado",react:"star",people:"moai",carrete:"grapes",plata:"cow",city:"mountains",habla:"speech",sports:"ball",spicy:"aji"};
+const CATS = {
+  basics:"Everyday essentials",
+  react:"Moods and reactions",
+  people:"People",
+  carrete:"Carrete and drinks",
+  plata:"Money and work",
+  city:"City and food",
+  habla:"How Chileans talk",
+  sports:"Fútbol and sports",
+  spicy:"Groserías"
+};
+// [term, meaning, example, translation, category, flags]  flags: i = from saved reels
+const RAW = [
+["¿cachai?","You know? Get it? Tacked onto the end of almost any sentence.","Es súper fácil, ¿cachai?","It's really easy, you know?","basics","i"],
+["cachar","To understand, notice, or check something out.","¿Cachaste lo que dijo?","Did you catch what he said?","basics",""],
+["po","Emphasis particle from \"pues\". Goes at the end of anything.","Sí po, obvio.","Yeah, obviously.","basics","i"],
+["al tiro","Right away, immediately.","Voy al tiro, espérame.","I'm coming right now, wait for me.","basics","i"],
+["ya po","Come on. Also \"okay then\" or \"hurry up\", depending on tone.","Ya po, apúrate.","Come on, hurry up.","basics","i"],
+["bacán","Cool, great.","Tu depa nuevo está bacán.","Your new apartment is great.","basics","i"],
+["fome","Boring, lame, unfunny.","La fiesta estuvo súper fome.","The party was really boring.","basics","i"],
+["la raja","Awesome. Informal and slightly crude.","El concierto estuvo la raja.","The concert was awesome.","basics","i"],
+["filete","Excellent, top quality.","Te quedó filete el asado.","The barbecue came out great.","basics",""],
+["al toque","Instantly, on the spot.","Te respondo al toque.","I'll answer you right away.","basics",""],
+["caleta","A lot, loads.","Tengo caleta de pega esta semana.","I have loads of work this week.","basics",""],
+["ene","A lot, very much.","Te echo ene de menos.","I miss you a lot.","basics",""],
+["harto","Plenty, quite a lot.","Hace harto frío hoy.","It's pretty cold today.","basics",""],
+["la dura","Seriously, for real. Often a question.","¿La dura? No te creo.","For real? I don't believe you.","basics",""],
+["la firme","The straight truth.","Dime la firme, ¿te gustó?","Tell me straight, did you like it?","basics",""],
+["filo","Never mind, forget it.","Filo, lo hacemos mañana.","Never mind, we'll do it tomorrow.","basics",""],
+["dale","Okay, go ahead, sounds good.","Dale, nos vemos a las ocho.","Okay, see you at eight.","basics",""],
+["de más","Definitely, of course.","¿Vienes el sábado? De más.","Are you coming Saturday? Definitely.","basics",""],
+["¿qué onda?","What's up? Also \"what's going on with...\"","¿Qué onda? ¿Cómo va todo?","What's up? How's everything?","basics",""],
+["quiubo","What's up. Short for \"¿qué hubo?\"","Quiubo, tanto tiempo.","Hey, long time no see.","basics",""],
+["wena","Hey. Also \"nice one\".","Wena, ¿cómo estai?","Hey, how are you?","basics",""],
+["chao pescao","See you later. A rhyming goodbye.","Me voy. Chao pescao.","I'm off. See ya.","basics",""],
+["piola","Low-key, chill, decent.","Conozco un bar piola cerca de aquí.","I know a chill bar near here.","basics",""],
+["cuático","Intense, wild, over the top.","El temblor de anoche fue cuático.","Last night's tremor was intense.","basics",""],
+["brígido","Heavy, sketchy, intense.","Ese barrio es brígido de noche.","That neighborhood is sketchy at night.","basics",""],
+["penca","Lousy, bad.","Qué penca que no puedas venir.","It sucks that you can't come.","basics",""],
+["charcha","Poor quality, shoddy.","El hotel era bien charcha.","The hotel was pretty shoddy.","basics",""],
+["rasca","Tacky, cheap, low quality.","Compré unos audífonos rascas y duraron un mes.","I bought some cheap headphones and they lasted a month.","basics",""],
+["al lote","Sloppily, without any order.","Hizo la tarea al lote.","He did the homework sloppily.","basics",""],
+["manso","Huge, massive.","Había un manso taco en la Costanera.","There was a massive traffic jam on the Costanera.","basics",""],
+["seco / seca","Really good at something.","Es seca para las matemáticas.","She's really good at math.","basics",""],
+["atao","A problem, a hassle. From \"atado\".","No te hagas ataos, yo lo arreglo.","Don't stress, I'll fix it.","basics",""],
+["condoro","A blunder. From the comic character Condorito.","Me mandé un condoro en la pega.","I made a blunder at work.","basics",""],
+["embarrarla","To mess up.","La embarré, olvidé su cumpleaños.","I messed up, I forgot her birthday.","basics",""],
+["achuntar","To get it right, to nail a guess.","Le achuntaste, tengo 35.","You got it, I'm 35.","basics",""],
+["apañar","To back someone up, to tag along.","¿Me apañas al supermercado?","Will you come with me to the supermarket?","basics",""],
+["pescar","To pay attention to someone. Usually negative.","Le escribí, pero no me pescó.","I texted him, but he ignored me.","basics",""],
+
+["me tinca","I have a feeling. Also \"I'm into it\".","Me tinca que va a llover.","I have a feeling it's going to rain.","react","i"],
+["me da lata","I can't be bothered. It's a drag.","Me da lata salir con este frío.","I can't be bothered to go out in this cold.","react","i"],
+["qué lata","What a drag, what a bummer.","Qué lata, se canceló el viaje.","What a bummer, the trip got cancelled.","react",""],
+["qué paja","What a drag. Stronger and a bit crude.","Qué paja levantarse a las seis.","What a drag getting up at six.","react","i"],
+["estoy chato","I'm fed up.","Estoy chato de este taco.","I'm fed up with this traffic.","react","i"],
+["me quedé pegado","I zoned out. Also \"I got stuck on something\".","Perdón, me quedé pegado mirando el celular.","Sorry, I zoned out looking at my phone.","react","i"],
+["quedé plop","I was stunned, speechless. From the Condorito comic.","Cuando vi la cuenta, quedé plop.","When I saw the bill, I was stunned.","react","i"],
+["no estoy ni ahí","I couldn't care less.","No estoy ni ahí con el fútbol.","I couldn't care less about soccer.","react","i"],
+["me cabrié","I got sick of it, I got fed up.","Me cabrié de esperar y me fui.","I got sick of waiting and left.","react","i"],
+["pasó la vieja","Too late, you missed your chance.","¿Querías torta? Pasó la vieja.","You wanted cake? Too late.","react","i"],
+["cahuín","Gossip, drama, a tangled story.","Siempre anda metida en cahuines.","She's always mixed up in drama.","react","i"],
+["pelar","To gossip about someone behind their back.","Estaban pelando al jefe en el almuerzo.","They were trashing the boss at lunch.","react",""],
+["chiva","A fib, a made-up excuse.","Eso es pura chiva.","That's a total fib.","react",""],
+["yeta","A jinx, someone who brings bad luck.","No lo invites al estadio, es yeta.","Don't invite him to the stadium, he's a jinx.","react",""],
+["achacarse","To get down, discouraged.","No te achaques, la próxima sale mejor.","Don't get down, next time will go better.","react",""],
+["apestarse","To get annoyed or fed up.","Se apestó y no quiso jugar más.","He got annoyed and didn't want to play anymore.","react",""],
+["chorearse","To get angry or fed up.","Me choreé con tanto trámite.","I got fed up with so much paperwork.","react",""],
+["amurrado","Sulking.","Anda amurrado porque perdió.","He's sulking because he lost.","react",""],
+["picado","Sore, resentful, a bad loser.","Quedó picado después del partido.","He was sore after the match.","react",""],
+["sacar pica","To make someone jealous on purpose.","Subió las fotos para sacar pica.","She posted the photos to make people jealous.","react",""],
+["aperrar","To tough it out, to commit.","Hay que aperrar no más.","You just have to tough it out.","react",""],
+["arrugar","To back out, to chicken out.","Dijo que venía, pero arrugó.","He said he was coming, but he backed out.","react",""],
+["irse al chancho","To go overboard.","Te fuiste al chancho con el ají.","You went overboard with the chili.","react",""],
+["pasarlo chancho","To have a great time.","Lo pasamos chancho en la playa.","We had a blast at the beach.","react",""],
+["tirar la talla","To crack jokes.","Mi tío siempre tira la talla.","My uncle is always cracking jokes.","react",""],
+["dar jugo","To talk nonsense, to goof around.","Dejen de dar jugo y pónganse a trabajar.","Stop goofing around and get to work.","react",""],
+["sacar la vuelta","To slack off, to dodge work.","Se la pasa sacando la vuelta en la oficina.","He spends his time slacking off at the office.","react",""],
+["hacerse el leso","To play dumb.","No te hagas el leso, te vi.","Don't play dumb, I saw you.","react",""],
+["andar pa'l gato","To feel awful, sick, run down.","Ando pa'l gato con este resfrío.","I feel awful with this cold.","react",""],
+["funar","To call someone out publicly, to cancel.","Lo funaron en redes por estafador.","He got called out online as a scammer.","react",""],
+["estirar la pata","To kick the bucket.","El auto estiró la pata en plena carretera.","The car died in the middle of the highway.","react",""],
+["patio de los callados","The cemetery. A joking name, literally \"the yard of the quiet ones\".","Si sigues manejando así, vas a terminar en el patio de los callados.","If you keep driving like that, you'll end up in the cemetery.","react","i"],
+
+["pololo / polola","Boyfriend, girlfriend.","Te presento a mi polola.","Meet my girlfriend.","people","i"],
+["pololear","To date, to be in a relationship.","Llevan dos años pololeando.","They've been dating for two years.","people",""],
+["patear","To dump someone.","La pateó por WhatsApp.","He dumped her over WhatsApp.","people",""],
+["engrupir","To sweet-talk, to con.","No me vengas a engrupir.","Don't try to sweet-talk me.","people",""],
+["jote","A guy who hits on everyone. Literally a vulture.","Ese es terrible de jote.","That guy hits on everyone.","people",""],
+["tocar el violín","To be the third wheel.","No voy, no quiero tocar el violín.","I'm not going, I don't want to be the third wheel.","people",""],
+["mino / mina","Attractive guy or girl. Also just \"guy\" or \"girl\".","Conoció a una mina en el carrete.","He met a girl at the party.","people",""],
+["cabro / cabra","Kid, young person. \"Los cabros\" means the guys.","Voy a salir con los cabros.","I'm going out with the guys.","people",""],
+["guagua","Baby.","La guagua lloró toda la noche.","The baby cried all night.","people",""],
+["lolo / lola","Teenager.","Cuando era lolo, vivía en Viña.","When I was a teenager, I lived in Viña.","people",""],
+["gallo / galla","Guy, gal.","Ese gallo trabaja conmigo.","That guy works with me.","people",""],
+["yunta","Best buddy.","El Nico es mi yunta desde el colegio.","Nico has been my best buddy since school.","people",""],
+["tata","Grandpa.","Mi tata tiene 90 años.","My grandpa is 90.","people",""],
+["cuico / cuica","Posh, upper class. Often said with an edge.","Ese restorán es muy cuico.","That restaurant is very posh.","people",""],
+["flaite","Rough, trashy person or style. Pejorative and classist.","Me dijeron que esa parte es medio flaite.","They told me that area is kind of rough.","people",""],
+["perkin","A pushover, someone who does another person's dirty work. From prison slang.","No seas perkin, que lo haga él.","Don't be a pushover, let him do it.","people","i"],
+["pesado","Annoying or mean person.","No seas pesado con tu hermana.","Don't be mean to your sister.","people",""],
+["paleteado","Kind, always willing to help.","Tu vecino es súper paleteado.","Your neighbor is really helpful.","people",""],
+["patudo","Cheeky, shameless.","Qué patudo, llegó sin avisar y se quedó a comer.","What nerve, he showed up unannounced and stayed for dinner.","people",""],
+["sapo","A snitch. Also a nosy person.","No seas sapo, no es tu tema.","Don't be nosy, it's none of your business.","people",""],
+["ganso","Silly, a bit slow.","No seas ganso, es obvio.","Don't be silly, it's obvious.","people",""],
+["pavo","Spaced out. \"Pavear\" is to daydream.","Iba pavo y se pasó del paradero.","He was spaced out and missed his stop.","people",""],
+["longi","Airhead, clueless person.","Se me olvidaron las llaves, soy muy longi.","I forgot my keys, I'm such an airhead.","people",""],
+["patiperro","Someone who is always traveling.","Es patiperra, ya conoce 30 países.","She's a globetrotter, she's been to 30 countries.","people",""],
+["paracaidista","Party crasher. Literally a parachutist.","Llegaron tres paracaidistas al asado.","Three party crashers showed up at the barbecue.","people",""],
+["huaso","Chilean countryman, cowboy.","Los huasos bailan cueca en el dieciocho.","The huasos dance cueca on the eighteenth.","people",""],
+["gringo","Foreigner, mostly from the US or Europe. Not hostile.","El gringo ya habla como chileno.","The gringo already talks like a Chilean.","people",""],
+
+["carrete","A party. \"Carretear\" is to party.","Vamos a un carrete en Bellavista.","We're going to a party in Bellavista.","carrete","i"],
+["previa","Pre-party drinks. Also the pregame hangout before a match.","La previa es en mi casa antes del partido.","The pregame is at my place before the match.","carrete",""],
+["copete","Any alcoholic drink.","¿Quién trae el copete?","Who's bringing the booze?","carrete",""],
+["chela","Beer.","Vamos por unas chelas.","Let's go for some beers.","carrete",""],
+["piscola","Pisco and cola. The default drink.","Hazme una piscola, porfa.","Make me a piscola, please.","carrete",""],
+["terremoto","A drink of sweet wine and pineapple ice cream. Literally an earthquake.","Dos terremotos y quedé listo.","Two terremotos and I was done.","carrete",""],
+["curao","Drunk. From \"curado\".","Llegó curao a la casa.","He came home drunk.","carrete",""],
+["andar con caña","To be hungover.","Hoy ando con caña.","I'm hungover today.","carrete","i"],
+["hachazo","A brutal hangover.","Desperté con un hachazo terrible.","I woke up with a brutal hangover.","carrete",""],
+["al seco","Bottoms up, in one gulp.","¡Al seco!","Bottoms up!","carrete",""],
+["vacilar","To party, to enjoy yourself.","Salimos a vacilar toda la noche.","We went out partying all night.","carrete",""],
+["pucho","Cigarette.","¿Tienes un pucho?","Do you have a cigarette?","carrete",""],
+["fonda","A party tent or venue for Fiestas Patrias.","Nos vemos en la fonda del Parque O'Higgins.","See you at the fonda in Parque O'Higgins.","carrete",""],
+["el dieciocho","September 18, the national holidays.","¿Dónde vas a pasar el dieciocho?","Where are you spending the eighteenth?","carrete",""],
+["¡tiki tiki ti!","A cheer that copies the rhythm of the cueca. Shouted around the dieciocho.","¡Tiki tiki ti! ¡Viva Chile!","Tiki tiki ti! Long live Chile!","carrete","i"],
+
+["luca","A thousand pesos.","Me costó diez lucas.","It cost me ten thousand pesos.","plata",""],
+["gamba","A hundred pesos.","Me faltan dos gambas para la micro.","I'm two hundred pesos short for the bus.","plata",""],
+["quina","Five hundred pesos.","Préstame una quina.","Lend me five hundred pesos.","plata",""],
+["plata","Money.","No tengo plata hasta fin de mes.","I have no money until the end of the month.","plata",""],
+["andar pato","To be broke.","No puedo salir, ando pato.","I can't go out, I'm broke.","plata",""],
+["pega","Job, work.","Encontré pega en Santiago.","I found a job in Santiago.","plata",""],
+["pituto","A connection who gets you a job or a favor.","Consiguió la pega por pituto.","He got the job through a connection.","plata",""],
+["hacer una vaca","To pool money.","Hagamos una vaca para el regalo.","Let's pool money for the gift.","plata",""],
+["hacer perro muerto","To leave without paying.","Se fueron del bar haciendo perro muerto.","They left the bar without paying.","plata",""],
+["pagar el piso","To treat coworkers or family with your first paycheck.","Ya te pagaron, te toca pagar el piso.","You got paid, it's your turn to treat everyone.","plata",""],
+["picada","A cheap, good, local place to eat.","Conozco una picada de empanadas buenísima.","I know a great cheap spot for empanadas.","plata",""],
+["yapa","A free little extra thrown in with a purchase.","El casero me dio dos paltas de yapa.","The vendor gave me two extra avocados for free.","plata",""],
+["cachureos","Junk, knickknacks.","La bodega está llena de cachureos.","The storage room is full of junk.","plata",""],
+["marca chancho","Off-brand, knockoff.","Son zapatillas marca chancho.","They're knockoff sneakers.","plata",""],
+
+["micro","City bus. Feminine: la micro.","Tomé la micro equivocada.","I took the wrong bus.","city",""],
+["taco","Traffic jam.","Llegué tarde por el taco.","I was late because of traffic.","city",""],
+["guanaco","Police water cannon truck. Named for the spitting animal.","Llegó el guanaco a la marcha.","The water cannon showed up at the march.","city",""],
+["paco","Cop. Disrespectful.","Había pacos en la esquina.","There were cops on the corner.","city",""],
+["la once","Evening tea with bread, often instead of dinner.","¿Te quedas a tomar once?","Are you staying for once?","city",""],
+["palta","Avocado.","Pan con palta para el desayuno.","Bread with avocado for breakfast.","city",""],
+["completo","A hot dog loaded with avocado, tomato, and mayo.","Me comí dos completos italianos.","I ate two completos italianos.","city",""],
+["marraqueta","The standard crusty bread roll.","Compra marraquetas calentitas.","Buy some warm marraquetas.","city",""],
+["cabritas","Popcorn.","¿Cabritas dulces o saladas?","Sweet or salty popcorn?","city",""],
+["guata","Belly.","Me duele la guata.","My stomach hurts.","city",""],
+["tuto","Sleep, sleepiness. \"Hacer tuto\" is to sleep.","Tengo tuto, me voy a acostar.","I'm sleepy, I'm going to bed.","city",""],
+["nanai","A soothing pat or rub. What you say to a kid who got hurt.","Ven, te hago nanai.","Come here, let me make it better.","city",""],
+["polera","T-shirt.","Ponte una polera limpia.","Put on a clean t-shirt.","city",""],
+["polerón","Sweatshirt, hoodie.","Lleva polerón, hace frío.","Bring a hoodie, it's cold.","city",""],
+["bencina","Gasoline.","Hay que echarle bencina al auto.","We need to put gas in the car.","city",""],
+["confort","Toilet paper. A brand name used for all of it.","Se acabó el confort.","We're out of toilet paper.","city",""],
+["quiltro","Mutt, street dog.","Adoptamos un quiltro.","We adopted a mutt.","city",""],
+
+["estai, querí, andai","The Chilean \"tú\" verb endings. Estás becomes estai, quieres becomes querí, andas becomes andai.","¿Cómo estai? ¿Querí un café?","How are you? Do you want a coffee?","habla","i"],
+["vo'","\"You\", from vos. Very informal, and rude with strangers.","¿Y vo' qué mirai?","And what are you looking at?","habla","i"],
+["sipo / nopo","Yes and no, with po attached.","¿Te gustó? Sipo.","Did you like it? Yeah.","habla",""],
+["má' o meno'","\"Más o menos\" with the s swallowed. Final s sounds turn into a breath or vanish.","¿Cómo estuvo? Má' o meno'.","How was it? So-so.","habla","i"],
+["cansao, pesao","The d drops out of -ado endings. Cansado becomes cansao.","Estoy cansao, me voy a acostar.","I'm tired, I'm going to bed.","habla","i"],
+["pa'","Short for \"para\". Pa'l means para el.","Vamos pa' la casa.","Let's go home.","habla",""],
+["un ratito, al tirito","Diminutives everywhere. They soften a request more than they shrink anything.","Espérame un ratito.","Wait for me a little bit.","habla",""],
+["¿cómo estai, po?","The sing-song rise at the end of a sentence. Pitch goes up, then drops on the last syllable.","¿Cómo estai, po, hermano?","How are you, man?","habla","i"],
+
+["weón (wn)","Dude, guy, or idiot. Tone decides which. Written wn in texts. From huevón.","Oye weón, ¿cachaste el partido?","Hey dude, did you catch the game?","spicy","i"],
+["weá","Thing, stuff, nonsense. Stands in for any noun. From huevada.","Pásame esa weá.","Pass me that thing.","spicy","i"],
+["hablar puras weás","To talk complete nonsense.","Está hablando puras weás.","He's talking complete nonsense.","spicy","i"],
+["wear / webear","To mess around, to bother someone.","Deja de webear.","Stop messing around.","spicy",""],
+["ctm","Short for \"conchetumadre\". The strongest all-purpose curse. Recognize it, use with care.","¡Ctm, se me quedó el celular!","Damn it, I left my phone behind!","spicy","i"],
+["qlo","Short for \"culiao\". A strong insult, also thrown around between close friends.","Ese qlo me debe plata.","That jerk owes me money.","spicy","i"],
+["chucha","Damn. Also \"a la chucha\", meaning very far away.","¡Chucha, se me olvidó!","Damn, I forgot!","spicy",""],
+["la cagó","Emphasis, like \"it's ridiculous how...\". Also \"he messed up\".","La cagó que hace frío.","It's ridiculously cold.","spicy",""],
+["sacar la cresta","To beat someone up. \"Sacarse la cresta\" is to take a bad fall or work very hard.","Me saqué la cresta en la bici.","I wiped out on my bike.","spicy",""],
+
+["¡adónde la viste!","No way, yeah right. Said when you don't believe someone.","¿Que te ganaste la lotería? ¡Adónde la viste!","You won the lottery? Yeah, right!","basics",""],
+["capo","Really good at something, a pro.","Es capo para arreglar autos.","He's a pro at fixing cars.","basics",""],
+["encachado","Cool, good-looking, nicely done.","Qué encachada quedó tu pieza.","Your room turned out really nice.","basics",""],
+["pulento","Cool, excellent. Street slang.","Ese tema está pulento.","That song is great.","basics",""],
+["choro","Cool, fun. \"Qué choro\" is \"how cool\". Can also mean cocky.","Qué chora tu polera.","Your t-shirt is so cool.","basics",""],
+["el descueve","Excellent, the best.","El viaje al sur estuvo el descueve.","The trip south was fantastic.","basics",""],
+["medio / media","Huge, quite a. Goes before the noun.","Se compró la media casa.","He bought a huge house.","basics",""],
+["cuestión","Thing, thingy. Stands in for a word you can't find.","Pásame esa cuestión de ahí.","Pass me that thing over there.","basics",""],
+["porfa","Please. Short for \"por favor\".","Tráeme un vaso de agua, porfa.","Bring me a glass of water, please.","basics",""],
+["porsiaca","Just in case. From \"por si acaso\".","Lleva paraguas, porsiaca.","Take an umbrella, just in case.","basics",""],
+["un cachito","A second, a moment.","Espérame un cachito.","Wait for me a second.","basics",""],
+["sepa Moya","Who knows.","¿Dónde dejó las llaves? Sepa Moya.","Where did he leave the keys? Who knows.","basics",""],
+["te pasaste","You outdid yourself. A warm thank you. Can also mean you went too far.","¡Te pasaste con el regalo!","You really outdid yourself with the gift!","basics",""],
+["ponte las pilas","Get it together, try harder. Literally \"put your batteries in\".","Ponte las pilas o no vas a terminar.","Get it together or you won't finish.","basics",""],
+["ponerle pino","To put real effort in.","Hay que ponerle pino a la prueba.","You have to put real effort into the test.","basics",""],
+["a pata","On foot.","Nos fuimos a pata hasta el centro.","We walked all the way downtown.","basics",""],
+["hacer dedo","To hitchhike.","Recorrieron la Carretera Austral haciendo dedo.","They hitchhiked the Carretera Austral.","basics",""],
+
+["pucha","Darn, shoot. Mild disappointment.","Pucha, se me olvidó llamarte.","Shoot, I forgot to call you.","react",""],
+["chuta","Yikes, whoa. Mild surprise or dismay.","¡Chuta, qué caro!","Yikes, that's expensive!","react",""],
+["bajón","A bummer, a low. \"Bajoneado\" is feeling down.","Qué bajón que te vayas tan pronto.","What a bummer that you're leaving so soon.","react",""],
+["dejar la escoba","To cause a disaster, to leave a mess.","Los niños dejaron la escoba en la cocina.","The kids left the kitchen a disaster.","react",""],
+["despelote","A mess, chaos.","La mudanza fue un despelote.","The move was chaos.","react",""],
+["meter la pata","To put your foot in it.","Metí la pata, le conté la sorpresa.","I put my foot in it, I told her about the surprise.","react",""],
+["pintar el mono","To goof off, to show off for attention.","Deja de pintar el mono y siéntate.","Stop goofing off and sit down.","react",""],
+["pegar en la pera","To mooch a meal off someone.","Llegó justo al almuerzo a pegar en la pera.","He showed up right at lunch to mooch a meal.","react",""],
+["tener el diente largo","To be very hungry.","Apura el almuerzo, tengo el diente largo.","Hurry up with lunch, I'm starving.","react",""],
+["tirar un chancho","To burp.","Se tiró un chancho en plena cena.","He burped right in the middle of dinner.","react",""],
+["pelar cable","To lose it, to talk crazy.","Está pelando cable con esa idea.","He's losing it with that idea.","react",""],
+["hacer el quite","To dodge something or someone.","Le hace el quite a lavar los platos.","He dodges washing the dishes.","react",""],
+["tomar el pelo","To pull someone's leg.","¿Me estás tomando el pelo?","Are you pulling my leg?","react",""],
+["pasarse rollos","To overthink, to imagine things.","No te pases rollos, no está enojada.","Don't overthink it, she's not mad.","react",""],
+["ponerle color","To exaggerate, to make a fuss.","No le pongas color, fue un rasguño.","Don't make a fuss, it was a scratch.","react",""],
+["mostrar la hilacha","To show your true, unflattering colors.","Con dos copetes mostró la hilacha.","Two drinks in, he showed his true colors.","react",""],
+["chamullo","A made-up story, smooth talk.","Me dio puro chamullo y ninguna respuesta.","He gave me a load of talk and no answer.","react",""],
+["copucha","Gossip, a juicy bit of news.","Cuéntame la copucha.","Tell me the gossip.","react",""],
+["mala pata","Bad luck.","Qué mala pata, perdí el vuelo.","What bad luck, I missed the flight.","react",""],
+["regalonear","To pamper, to cuddle.","Me gusta regalonear a mis sobrinos.","I like to spoil my nieces and nephews.","react",""],
+["no salva a nadie","Useless, good for nothing.","Ese mecánico no salva a nadie.","That mechanic is useless.","react",""],
+
+["pierna peluda / pierna suave","Boyfriend and girlfriend. Literally \"hairy leg\" and \"smooth leg\".","¿Y dónde está tu pierna peluda?","So where's your boyfriend?","people",""],
+["gorrear","To cheat on your partner.","Dicen que lo gorrearon.","They say he got cheated on.","people",""],
+["amermelado","Dopey, slow.","Anda amermelado desde que despertó.","He's been dopey since he woke up.","people",""],
+["gil","Fool, sucker.","No seas gil, te están cobrando de más.","Don't be a sucker, they're overcharging you.","people",""],
+["chueco","Crooked, someone who doesn't keep their word.","No hagas negocios con él, es chueco.","Don't do business with him, he's crooked.","people",""],
+["pato malo","A thug, a hoodlum.","Unos patos malos le robaron el celular.","Some thugs stole his phone.","people",""],
+["lanza","Pickpocket, snatch thief.","Cuidado con los lanzas en el metro.","Watch out for pickpockets on the metro.","people",""],
+["malulo","Naughty, mischievous.","El perro anda malulo hoy.","The dog is being naughty today.","people",""],
+["cara de palo","Shameless, with a straight face.","Me lo negó cara de palo.","He denied it to my face without blinking.","people",""],
+["se cree la muerte","Thinks they're all that.","Desde que lo ascendieron se cree la muerte.","Ever since he got promoted, he thinks he's all that.","people",""],
+["apretado","Stingy.","Es tan apretado que nunca invita nada.","He's so stingy he never treats anyone.","people",""],
+["desubicado","Out of line, clueless about what's appropriate.","Qué desubicado, preguntarle la edad.","How out of line, asking her age.","people",""],
+["cachetón","Show-off, braggart.","No seas cachetón, nadie te cree.","Don't be a show-off, nobody believes you.","people",""],
+["siútico","Pretentious, trying too hard to seem refined.","Habla con un tono bien siútico.","He talks in a very pretentious tone.","people",""],
+["guatón / guatona","Chubby. Often an affectionate nickname.","Oye guatón, ¿vamos a comer?","Hey big guy, shall we go eat?","people",""],
+["milico","A soldier, the military. Disrespectful.","Su papá era milico.","His dad was in the military.","people",""],
+["nana","A housekeeper or nanny.","La nana viene los martes.","The housekeeper comes on Tuesdays.","people",""],
+["maestro chasquilla","A handyman who does a bit of everything, none of it quite right.","Lo arregló un maestro chasquilla y duró una semana.","A jack-of-all-trades fixed it and it lasted a week.","people",""],
+
+["pito","A joint.","Había olor a pito en el parque.","The park smelled of weed.","carrete",""],
+["¡Viva Chile, mierda!","A proud, rowdy \"Long live Chile!\" shouted at celebrations.","¡Viva Chile, mierda!","Long live Chile, damn it!","carrete",""],
+
+["monitos","Cartoons.","Los niños están viendo monitos.","The kids are watching cartoons.","city",""],
+["pichanga","A casual pickup soccer game.","¿Jugamos una pichanga el domingo?","Shall we play a pickup game on Sunday?","sports",""],
+["pilucho","Naked.","El niño salió pilucho de la ducha.","The kid came out of the shower naked.","city",""],
+["poto","Butt, bottom.","Me caí de poto.","I fell on my butt.","city",""],
+["bomba","Gas station.","Para en la próxima bomba.","Stop at the next gas station.","city",""],
+
+["ni cagando","No way, not a chance. Often cut to \"ni ca'\".","¿Saltar en paracaídas? Ni cagando.","Skydiving? No way.","spicy",""],
+["quedar pa' la cagá","To be wrecked, or to end up a total mess.","Después de la maratón quedé pa' la cagá.","After the marathon I was wrecked.","spicy",""],
+["agarrar pa'l hueveo","To mess with someone, to make fun of them.","No te enojes, te están agarrando pa'l hueveo.","Don't get mad, they're just messing with you.","spicy",""],
+["ahuevonado","Clueless, dense.","Ando ahuevonado, no dormí nada.","I'm out of it, I didn't sleep at all.","spicy",""],
+["ándate a la chucha","Go to hell. A rude way to send someone off.","Me cansaste, ándate a la chucha.","I've had it with you, go to hell.","spicy",""],
+["la hinchada","A team's supporters, the crowd of fans.","La hinchada no paró de cantar en todo el partido.","The fans didn't stop singing the whole match.","sports",""],
+["la barra","An organized supporters' group that leads the chants.","La barra llegó con bombos y lienzos.","The supporters' group showed up with drums and banners.","sports",""],
+["el banderazo","A mass rally of fans with flags, usually before a big match.","Hay banderazo frente al hotel del equipo.","There's a fan rally outside the team's hotel.","sports",""],
+["los Cruzados","Universidad Católica and its supporters, after the cross on the crest.","Los Cruzados ganaron el campeonato.","Católica won the championship.","sports",""],
+["la Franja","Nickname for Universidad Católica, from the band across its shirt.","Toda la Franja está en San Carlos de Apoquindo.","All the Católica fans are at San Carlos de Apoquindo.","sports",""],
+["¡vamos, Católica!","Let's go, Católica! The basic cheer at a UC match.","¡Vamos, Católica, que hoy se gana!","Let's go, Católica, today we win!","sports",""],
+["alentar","To cheer the team on, to back them through the whole match.","Vamos a alentar hasta el final.","We'll cheer them on to the end.","sports",""],
+["el clásico","The rivalry match, such as Colo-Colo against la U.","El clásico es este domingo en el Monumental.","The derby is this Sunday at the Monumental.","sports",""],
+["ir al estadio","To go to the stadium, to see a match live.","¿Vamos al estadio el sábado?","Shall we go to the stadium on Saturday?","sports",""],
+["la Roja","Chile's national team, after its red shirt.","Toda la familia ve a la Roja en las Eliminatorias.","The whole family watches la Roja in the qualifiers.","sports",""],
+["el Colo","Colo-Colo, Chile's most popular club. Also called el Cacique.","Mi papá es del Colo de toda la vida.","My dad has been a Colo-Colo fan all his life.","sports",""],
+["la U","Universidad de Chile, the club. Its fans are la Chuncha or el Bulla.","Mi polola es de la U.","My girlfriend supports la U.","sports",""],
+["chilena","A bicycle kick. Chile claims to have invented it.","Hizo un gol de chilena.","He scored with a bicycle kick.","sports",""],
+["golazo","A great goal.","¡Qué golazo de tiro libre!","What a free-kick goal!","sports",""],
+["¡puta!","Damn! An everyday exclamation of anger or frustration.","¡Puta, se me cayó el celular!","Damn, I dropped my phone!","spicy",""]
+];
+
+function slug(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+const TERMS = RAW.map(r=>({id:slug(r[0]),t:r[0],m:r[1],ex:r[2],en:r[3],c:r[4],ig:r[5]==="i"}));
+const BY_ID = Object.fromEntries(TERMS.map(x=>[x.id,x]));
+const $ = id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- state ---------- */
+const LS = "cachai.marks.v1";
+let marks = {};            // id -> {s:'k'|'l'|'n', t:ms}
+try{ marks = JSON.parse(localStorage.getItem(LS)||"{}")||{} }catch(e){ marks = {} }
+const st = id => { const m = marks[id]; return m && (m.s==="k"||m.s==="l") ? m.s : "n" };
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(marks)) }catch(e){} }
+
+let db=null, uid=null; const chain={};
+function push(id){
+  if(!db||!uid) return;
+  const rec = Object.assign({id}, marks[id]);
+  chain[id] = (chain[id]||Promise.resolve()).then(()=>db.doc("data/users/"+uid+"/"+id).set(rec)).then(()=>setSync(true)).catch(()=>setSync(false));
+}
+function setSync(ok){ $("sync").textContent = ok ? "Progress is saved to your Claude account and follows you across devices." : "Progress is saved on this device." }
+function setMark(id,s){
+  marks[id] = {s, t:Date.now()};
+  saveLocal(); push(id); refresh(id);
+}
+async function connect(){
+  if(!window.claude||!window.claude.use) return;
+  try{
+    const [d,u] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if(!d||!u) return;
+    const id = await u.id(); if(!id) return;
+    const snap = await d.collection("data/users/"+id).get();
+    db=d; uid=id;
+    const remote={};
+    (snap.docs||[]).forEach(x=>{ const v=x.data(); if(v&&v.id&&BY_ID[v.id]) remote[v.id]={s:v.s,t:v.t||0} });
+    let changed=false;
+    Object.keys(remote).forEach(k=>{ if(!marks[k]||remote[k].t>(marks[k].t||0)){ marks[k]=remote[k]; changed=true } });
+    Object.keys(marks).forEach(k=>{ if(BY_ID[k]&&(!remote[k]||(marks[k].t||0)>remote[k].t)) push(k) });
+    if(changed){ saveLocal(); renderAll() }
+    setSync(true);
+  }catch(e){ /* stay local */ }
+}
+let tts=null, voice=null; const synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+function pickVoice(){
+  if(!synth) return;
+  const vs = synth.getVoices().filter(v=>/^es/i.test(v.lang));
+  voice = vs.find(v=>/es[-_]CL/i.test(v.lang)) || vs.find(v=>/es[-_](419|AR|UY|MX|US|CO)/i.test(v.lang)) || vs[0] || null;
+  if(voice) document.body.classList.add("has-tts");
+}
+if(synth){ pickVoice(); synth.addEventListener && synth.addEventListener("voiceschanged", pickVoice) }
+async function connectTts(){
+  if(!window.claude||!window.claude.use) return;
+  try{ tts = await window.claude.use("tts"); if(tts) document.body.classList.add("has-tts") }catch(e){}
+}
+let playingBtn=null;
+function setPlaying(b){ if(playingBtn) playingBtn.classList.remove("playing"); playingBtn=b; if(b) b.classList.add("playing") }
+function say(text, btn){
+  const t = text.replace(/\s*\/\s*/g,", ").replace(/[()]/g,", ");
+  setPlaying(btn||null);
+  const done = ()=>{ if(playingBtn===btn) setPlaying(null) };
+  // A Chilean browser voice sounds closest, so it wins when present.
+  if(voice && (/CL/i.test(voice.lang) || !tts)){
+    try{
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(t); u.voice=voice; u.lang=voice.lang; u.rate=.92;
+      u.onend=done; u.onerror=done; synth.speak(u); return;
+    }catch(e){}
+  }
+  if(tts){ tts.speak(t,{language:"es"}).then(done,done); return }
+  done();
+}
+const SAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.500a5 5 0 010 7"/><path d="M18.500 5.500a9 9 0 010 13"/></svg>';
+
+/* ---------- counts ---------- */
+function count(list){ const c={k:0,l:0,n:0}; list.forEach(x=>c[st(x.id)]++); return c }
+function renderHeader(){
+  const c=count(TERMS), all=TERMS.length;
+  $("n-k").textContent=c.k; $("n-all").textContent=all;
+  $("lg-k").textContent=c.k; $("lg-l").textContent=c.l; $("lg-n").textContent=c.n;
+  $("bar-k").style.width=(100*c.k/all)+"%"; $("bar-l").style.width=(100*c.l/all)+"%";
+  $("main-bar").setAttribute("aria-label",c.k+" known, "+c.l+" learning, "+c.n+" not sorted");
+}
+
+/* ---------- practice ---------- */
+let deck="all";       // 'all' | 'ig' | category key
+const order = TERMS.map(x=>x.id);
+for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]] }
+let current=null, revealed=false; const skipped=new Set();
+const inDeck = x => deck==="all" || (deck==="ig"?x.ig:x.c===deck);
+function deckList(){ return TERMS.filter(inDeck) }
+function pickNext(){
+  const pool = order.map(id=>BY_ID[id]).filter(x=>inDeck(x)&&st(x.id)!=="k");
+  let fresh = pool.filter(x=>!skipped.has(x.id));
+  if(!fresh.length && pool.length){ skipped.clear(); fresh=pool }
+  const unsorted = fresh.filter(x=>st(x.id)==="n");
+  const next = (unsorted[0]||fresh[0]||null);
+  current = next ? next.id : null; revealed=false;
+}
+function deckName(){ return deck==="all"?"All slang":deck==="ig"?"From your saves":CATS[deck] }
+function renderCard(){
+  const el=$("card");
+  if(!current||!BY_ID[current]||!inDeck(BY_ID[current])||st(current)==="k"&&!revealed) pickNext();
+  const list=deckList(), c=count(list);
+  if(!current){
+    el.innerHTML='<div class="card-head"><span>'+esc(deckName())+'</span><span class="num">'+c.k+' of '+list.length+' known</span></div>'+
+      '<div class="card-body done"><h2>Lo cachai todo.</h2><p class="prompt">You have marked every word in this deck as known. Pick another deck, or review them in All slang.</p></div>'+
+      '<div class="card-actions"><a class="btn primary" href="#library" style="text-decoration:none">Open All slang</a></div>';
+    return;
+  }
+  const x=BY_ID[current], s=st(x.id); el.dataset.c=x.c;
+  const left = list.length-c.k;
+  el.innerHTML =
+    '<div class="card-head"><span>'+esc(deckName())+'</span><span class="num">'+left+' left to learn</span></div>'+
+    '<div class="card-body"><div class="card-main">'+
+      '<div class="chips"><span class="chip cc" data-c="'+x.c+'">'+esc(CATS[x.c])+'</span>'+(x.ig?'<span class="chip ig">From your saves</span>':'')+(x.c==="spicy"?'<span class="chip v">Vulgar</span>':'')+(s==="l"?'<span class="chip l">Learning</span>':'')+'</div>'+
+      '<div class="term-row"><h2 class="term" lang="es">'+esc(x.t)+'</h2><button class="say" data-say="'+esc(x.t)+'" aria-label="Hear it">'+SAY_ICON+'</button></div>'+
+      (revealed
+        ? '<div class="answer"><p class="meaning">'+esc(x.m)+'</p><p class="ex"><button class="say" data-say="'+esc(x.ex)+'" aria-label="Hear the example">'+SAY_ICON+'</button><span class="es" lang="es">'+esc(x.ex)+'</span><br><span class="en">'+esc(x.en)+'</span></p></div>'
+        : '<p class="prompt">Do you know what it means? Say it in your head, then check.</p>')+
+    '</div><svg class="card-art" aria-hidden="true"><use href="#i-'+ICON[x.c]+'"/></svg></div>'+
+    '<div class="card-actions">'+
+      (revealed
+        ? '<button class="btn know" data-act="k">Lo cacho <small>I knew it</small> <kbd>K</kbd></button><button class="btn learn" data-act="l">Todavía no <small>Still learning</small> <kbd>L</kbd></button>'
+        : '<button class="btn primary" data-act="reveal">Show meaning <kbd>Space</kbd></button><button class="btn" data-act="skip">Skip</button>')+
+    '</div>';
+  fitTerm(el.querySelector(".term"),24);
+}
+// Shrink a heading until its longest word fits on one line, so words never break mid-word.
+function fitTerm(el, min){
+  if(!el) return;
+  el.style.fontSize="";
+  let size=parseFloat(getComputedStyle(el).fontSize);
+  while(el.scrollWidth>el.clientWidth+1 && size>min){ size-=2; el.style.fontSize=size+"px" }
+}
+function fitAll(){ fitTerm(document.querySelector("#card .term"),24); document.querySelectorAll(".row h3").forEach(h=>fitTerm(h,16)) }
+window.addEventListener("resize",()=>{ clearTimeout(fitAll.t); fitAll.t=setTimeout(fitAll,120) });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitAll);
+function act(a){
+  if(!current) return;
+  if(a==="reveal"){ revealed=true; renderCard(); return }
+  if(a==="skip"){ skipped.add(current); current=null; renderCard(); return }
+  if(a==="k"||a==="l"){ const id=current; skipped.add(id); current=null; revealed=false; setMark(id,a) }
+}
+$("card").addEventListener("click",e=>{
+  const sb=e.target.closest("[data-say]"); if(sb){ e.stopPropagation(); say(sb.dataset.say, sb); return }
+  const b=e.target.closest("[data-act]"); if(b) act(b.dataset.act);
+});
+document.addEventListener("keydown",e=>{
+  if(view!=="practice"||e.metaKey||e.ctrlKey||e.altKey) return;
+  const tag=(e.target.tagName||"").toLowerCase(); if(tag==="input"||tag==="select"||tag==="textarea") return;
+  const k=e.key.toLowerCase();
+  if((k===" "||k==="enter")&&!revealed){ if(tag==="button"||tag==="a") return; e.preventDefault(); act("reveal") }
+  else if(k==="k"&&revealed) act("k");
+  else if(k==="l"&&revealed) act("l");
+  else if(k==="arrowright"&&!revealed) act("skip");
+});
+function renderCats(){
+  const rows=[["all","All slang",TERMS],["ig","From your saves",TERMS.filter(x=>x.ig)]]
+    .concat(Object.keys(CATS).map(k=>[k,CATS[k],TERMS.filter(x=>x.c===k)]));
+  $("cats").innerHTML = rows.map(([k,name,list])=>{
+    const c=count(list), n=list.length;
+    return '<button class="cat" data-c="'+k+'" data-deck="'+k+'" aria-pressed="'+(deck===k)+'"><svg class="ci" aria-hidden="true"><use href="#i-'+ICON[k]+'"/></svg><span class="name">'+esc(name)+'</span><span class="n">'+c.k+' / '+n+'</span>'+
+      '<span class="bar"><i class="k" style="width:'+(100*c.k/n)+'%"></i><i class="l" style="width:'+(100*c.l/n)+'%"></i></span></button>';
+  }).join("");
+}
+$("cats").addEventListener("click",e=>{
+  const b=e.target.closest("[data-deck]"); if(!b) return;
+  deck=b.dataset.deck; current=null; skipped.clear(); renderCats(); renderCard();
+});
+
+/* ---------- library ---------- */
+let fStatus="all", fCat="all", query="";
+const FILTERS=[["all","All"],["n","Not sorted"],["l","Learning"],["k","Know"],["ig","From your saves"]];
+function renderFilters(){
+  const c=count(TERMS); const n={all:TERMS.length,n:c.n,l:c.l,k:c.k,ig:TERMS.filter(x=>x.ig).length};
+  $("filters").innerHTML=FILTERS.map(([k,name])=>'<button class="f" data-f="'+k+'" aria-pressed="'+(fStatus===k)+'">'+name+' '+n[k]+'</button>').join("");
+}
+function norm(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+function rowHtml(x){
+  const s=st(x.id);
+  return '<li class="row" data-id="'+x.id+'" data-s="'+s+'">'+
+    '<div class="row-main"><div class="row-top"><h3 lang="es">'+esc(x.t)+'</h3><button class="say" data-say="'+esc(x.t)+'" aria-label="Hear '+esc(x.t)+'">'+SAY_ICON+'</button>'+
+    '<span class="chip cc" data-c="'+x.c+'">'+esc(CATS[x.c])+'</span>'+(x.ig?'<span class="chip ig">From your saves</span>':'')+(x.c==="spicy"?'<span class="chip v">Vulgar</span>':'')+'</div>'+
+    '<p class="m secret">'+esc(x.m)+'</p><p class="ex secret"><button class="say" data-say="'+esc(x.ex)+'" aria-label="Hear the example">'+SAY_ICON+'</button><span class="es" lang="es">'+esc(x.ex)+'</span><br><span class="en">'+esc(x.en)+'</span></p></div>'+
+    '<div class="seg" role="group" aria-label="Mark '+esc(x.t)+'"><button data-s="k" aria-pressed="'+(s==="k")+'">Lo cacho</button><button data-s="l" aria-pressed="'+(s==="l")+'">Learning</button></div></li>';
+}
+function renderList(){
+  const q=norm(query.trim());
+  const list=TERMS.filter(x=>(fCat==="all"||x.c===fCat)&&(fStatus==="all"||(fStatus==="ig"?x.ig:st(x.id)===fStatus))&&(!q||norm(x.t+" "+x.m+" "+x.ex+" "+x.en).includes(q)))
+    .sort((a,b)=>norm(a.t).replace(/[^a-z]/g,"").localeCompare(norm(b.t).replace(/[^a-z]/g,"")));
+  $("list").innerHTML = list.length ? list.map(rowHtml).join("") : '<li class="empty">No words match. Clear the search or pick another filter.</li>';
+  if(view==="library") document.querySelectorAll(".row h3").forEach(h=>fitTerm(h,16));
+}
+$("list").addEventListener("click",e=>{
+  const sb=e.target.closest("[data-say]"); if(sb){ e.stopPropagation(); say(sb.dataset.say, sb); return }
+  const row=e.target.closest(".row"); if(!row) return;
+  const b=e.target.closest(".seg button");
+  if(b){ const id=row.dataset.id; setMark(id, st(id)===b.dataset.s ? "n" : b.dataset.s); return }
+  if(e.target.closest(".secret")) row.classList.add("open");
+});
+$("filters").addEventListener("click",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; fStatus=b.dataset.f; renderFilters(); renderList() });
+$("q").addEventListener("input",e=>{ query=e.target.value; renderList() });
+$("cat-sel").innerHTML='<option value="all">All categories</option>'+Object.keys(CATS).map(k=>'<option value="'+k+'">'+esc(CATS[k])+'</option>').join("");
+$("cat-sel").addEventListener("change",e=>{ fCat=e.target.value; renderList() });
+$("hide").addEventListener("change",e=>{ $("list").classList.toggle("hide-m",e.target.checked); document.querySelectorAll(".row.open").forEach(r=>r.classList.remove("open")) });
+
+/* ---------- refresh + routing ---------- */
+function refresh(id){
+  renderHeader(); renderCats(); renderFilters(); renderCard();
+  const row=document.querySelector('.row[data-id="'+id+'"]');
+  if(row){
+    const s=st(id);
+    if(fStatus!=="all"&&fStatus!=="ig"&&fStatus!==s){ row.remove(); if(!$("list").children.length) renderList() }
+    else { row.dataset.s=s; row.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===s))) }
+  }
+}
+function renderAll(){ renderHeader(); renderCats(); renderFilters(); renderCard(); renderList() }
+
+/* ---------- Chile ---------- */
+// [roman, name, capital, zone, [[province, capital],...], [[city, fact],...], fact]
+const REGIONS = [
+["XV","Arica y Parinacota","Arica","North",[["Arica","Arica"],["Parinacota","Putre"]],[["Arica","Called the city of eternal spring. The Morro de Arica cliff looms over the port."],["Putre","Altiplano village near Lauca National Park, at about 3,500 m."]],"Home to the Chinchorro mummies, older than Egypt's, now a UNESCO site."],
+["I","Tarapacá","Iquique","North",[["Iquique","Iquique"],["Tamarugal","Pozo Almonte"]],[["Iquique","Beach and surf city with the ZOFRI duty-free zone."],["Pozo Almonte","Gateway to the Humberstone saltpeter ghost town, a UNESCO site."]],"Former saltpeter boom land, taken from Peru and Bolivia in the War of the Pacific."],
+["II","Antofagasta","Antofagasta","North",[["Antofagasta","Antofagasta"],["El Loa","Calama"],["Tocopilla","Tocopilla"]],[["Antofagasta","Mining capital of the north, with the La Portada sea arch."],["Calama","Next to Chuquicamata, one of the largest open-pit copper mines on earth."],["San Pedro de Atacama","Adobe oasis town for geysers, salt flats and stargazing."]],"The Atacama is the driest non-polar desert in the world."],
+["III","Atacama","Copiapó","North",[["Copiapó","Copiapó"],["Huasco","Vallenar"],["Chañaral","Chañaral"]],[["Copiapó","The 33 miners were rescued from the San José mine nearby in 2010."],["Bahía Inglesa","Turquoise-water beach town."]],"In rainy years the desert explodes into the desierto florido, a carpet of flowers."],
+["IV","Coquimbo","La Serena","North",[["Elqui","La Serena"],["Limarí","Ovalle"],["Choapa","Illapel"]],[["La Serena","Chile's second-oldest city, founded 1544, known for papayas and beaches."],["Coquimbo","Port next door, home of the Cruz del Tercer Milenio and Coquimbo Unido."],["Vicuña","Elqui Valley town of pisco and observatories."]],"Clear skies make it a world center for astronomy."],
+["V","Valparaíso","Valparaíso","Center",[["Valparaíso","Valparaíso"],["Isla de Pascua","Hanga Roa"],["Los Andes","Los Andes"],["Marga Marga","Quilpué"],["Petorca","La Ligua"],["Quillota","Quillota"],["San Antonio","San Antonio"],["San Felipe de Aconcagua","San Felipe"]],[["Valparaíso","UNESCO port of hills, murals and funiculars. Seat of Congress."],["Viña del Mar","Beach resort and home of the Viña del Mar song festival."],["Hanga Roa","The only town on Rapa Nui, Easter Island, with its moai."]],"Locals call it la Quinta, the Fifth Region."],
+["RM","Metropolitana de Santiago","Santiago","Center",[["Santiago","Santiago"],["Cordillera","Puente Alto"],["Maipo","San Bernardo"],["Talagante","Talagante"],["Melipilla","Melipilla"],["Chacabuco","Colina"]],[["Santiago","The capital, home to about 4 in 10 Chileans, with the Andes as a backdrop."],["Puente Alto","Chile's most populous commune."],["Cajón del Maipo","Mountain valley for hiking and hot springs."]],"Five of the 16 top-flight clubs in 2026 play here, including the big three: Colo-Colo, la U and Católica."],
+["VI","O'Higgins","Rancagua","Center",[["Cachapoal","Rancagua"],["Colchagua","San Fernando"],["Cardenal Caro","Pichilemu"]],[["Rancagua","Near El Teniente, the largest underground copper mine in the world."],["Santa Cruz","Heart of the Colchagua wine valley."],["Pichilemu","Chile's surf capital."]],"Named for Bernardo O'Higgins, the founding father of independent Chile."],
+["VII","Maule","Talca","Center",[["Talca","Talca"],["Linares","Linares"],["Curicó","Curicó"],["Cauquenes","Cauquenes"]],[["Talca","Agricultural hub with a university town feel."],["Curicó","Wine country, famous for its Fiesta de la Vendimia."]],"Chile's biggest wine-producing region by volume."],
+["XVI","Ñuble","Chillán","South",[["Diguillín","Bulnes"],["Punilla","San Carlos"],["Itata","Quirihue"]],[["Chillán","Market city and home of Ñublense. O'Higgins was born in Chillán Viejo."],["Las Trancas","Base for the Nevados de Chillán ski resort and hot springs."]],"The newest region, split from Biobío in 2018."],
+["VIII","Biobío","Concepción","South",[["Concepción","Concepción"],["Biobío","Los Ángeles"],["Arauco","Lebu"]],[["Concepción","University city, known as Chile's rock capital."],["Talcahuano","Naval port and steel town, home of Huachipato."],["Los Ángeles","Farming and forestry center inland."]],"The Biobío River was the old frontier between Spain and the Mapuche."],
+["IX","La Araucanía","Temuco","South",[["Cautín","Temuco"],["Malleco","Angol"]],[["Temuco","Market city at the center of Mapuche culture."],["Pucón","Lake town under the smoking Villarrica volcano."]],"The Mapuche are Chile's largest Indigenous people, and their language, Mapudungun, gave Chilean Spanish words like guata and pololo."],
+["XIV","Los Ríos","Valdivia","South",[["Valdivia","Valdivia"],["El Ranco","La Unión"]],[["Valdivia","River city with German heritage, craft beer and sea lions at the market."]],"The 1960 Valdivia earthquake, magnitude 9.5, is the strongest ever recorded."],
+["X","Los Lagos","Puerto Montt","South",[["Llanquihue","Puerto Montt"],["Osorno","Osorno"],["Chiloé","Castro"],["Palena","Futaleufú"]],[["Puerto Montt","Gateway to Patagonia and center of salmon farming."],["Puerto Varas","Lake town facing the Osorno volcano."],["Castro","Chiloé's capital, with houses on stilts called palafitos."]],"Chiloé's wooden churches are a UNESCO site, and curanto is cooked in a pit there."],
+["XI","Aysén","Coyhaique","Patagonia",[["Coyhaique","Coyhaique"],["Aysén","Puerto Aysén"],["General Carrera","Chile Chico"],["Capitán Prat","Cochrane"]],[["Coyhaique","Main town on the Carretera Austral."],["Puerto Río Tranquilo","Boats leave for the Marble Caves on Lago General Carrera."]],"The least populated region, crossed by the Carretera Austral road."],
+["XII","Magallanes y la Antártica Chilena","Punta Arenas","Patagonia",[["Magallanes","Punta Arenas"],["Última Esperanza","Puerto Natales"],["Tierra del Fuego","Porvenir"],["Antártica Chilena","Puerto Williams"]],[["Punta Arenas","Windy city on the Strait of Magellan."],["Puerto Natales","Base for Torres del Paine National Park."],["Puerto Williams","Often called the southernmost town in the world."]],"Includes Chile's claim in Antarctica."]
+];
+
+// [name, short, nicknames, city, regionRoman, stadium, capacity, founded, colors[2], titles, lastTitle, pos2026, fans, rival, nflTeam, nflWhy, note]
+const CLUBS = [
+["Colo-Colo","Colo-Colo","el Cacique, los Albos","Santiago (Macul)","RM","Monumental David Arellano",43667,1925,["#FFFFFF","#111111"],35,"2026",1,"The most popular club in Chile, with fans in every town and every class. Its barra is the Garra Blanca.","Universidad de Chile, in the Superclásico","Dallas Cowboys","The country's team: most fans, most titles, most attention, love it or hate it.","Named after a Mapuche chief. The only Chilean club to win the Copa Libertadores (1991)."],
+["Universidad de Chile","la U","los Azules, el Romántico Viajero, el Bulla","Santiago (Ñuñoa)","RM","Nacional Julio Martínez Prádanos",46190,1927,["#0033A0","#D52B1E"],18,"2017",2,"Huge, loud and loyal following, strong in Santiago. Its barra is Los de Abajo.","Colo-Colo, in the Superclásico","Chicago Bears","A giant, devoted fan base, a proud history and a long wait for the next title.","Won the 2011 Copa Sudamericana unbeaten. Rents the national stadium rather than owning a ground."],
+["Universidad Católica","la UC","los Cruzados, la Franja","Santiago (Las Condes)","RM","Claro Arena",20249,1937,["#FFFFFF","#0055A5"],16,"2021",3,"Leans upper-middle class and eastern Santiago, with fans across the country.","Universidad de Chile and Colo-Colo","New England Patriots","Polished, well run and a winning machine, including four titles in a row from 2018 to 2021.","Its home was rebuilt in 2024 as the modern Claro Arena in San Carlos de Apoquindo."],
+["Everton","Everton","los Ruleteros, Oro y Cielo","Viña del Mar","V","Sausalito",21754,1909,["#F2C200","#0A1F44"],4,"2008",4,"Viña del Mar's club, with a strong local following on the coast.","Santiago Wanderers, in the Clásico Porteño","Miami Dolphins","A beach-resort city club with old glory days and steady fans.","Founded by British-Chilean families and named after the English club. Nicknamed for Viña's casino roulette."],
+["Coquimbo Unido","Coquimbo","los Piratas, los Aurinegros","Coquimbo","IV","Francisco Sánchez Rumoroso",15809,1958,["#FFD100","#111111"],1,"2025",5,"Fiercely proud port-city fans who dress as pirates.","Deportes La Serena, in the Clásico de la Región","Tampa Bay Buccaneers","A pirate-themed port club that finally won it all.","Won its first league title in 2025 and qualified for the 2027 Copa Libertadores."],
+["Deportes Limache","Limache","los Tomateros","Quillota (home of Limache)","V","Lucio Fariña Fernández",7680,null,["#D52B1E","#FFFFFF"],0,null,6,"A small-town following from Limache, a farming town known for its tomatoes.","Regional rivals in the Aconcagua valley","Houston Texans","A recent arrival that has outplayed its size.","Plays home games in Quillota because its own stadium does not meet league rules. Qualified for the 2027 Copa Sudamericana."],
+["Deportes La Serena","La Serena","los Papayeros, los Granates","La Serena","IV","La Portada",17134,1955,["#7A1F2B","#FFFFFF"],0,null,7,"Local fans in one of Chile's oldest cities.","Coquimbo Unido, in the Clásico de la Región","Los Angeles Chargers","A sunny coastal club often overshadowed by its noisier neighbor.","Named for the papaya, the local fruit. Qualified for the 2027 Copa Sudamericana."],
+["Ñublense","Ñublense","los Diablos Rojos","Chillán","XVI","Nelson Oyarzún Arenas",11319,1916,["#D52B1E","#FFFFFF"],0,null,8,"The pride of Chillán and the Ñuble farm country.","Regional rivals in the south","Atlanta Falcons","Red and proud, with a loyal regional base, still chasing a first title.","One of the older clubs in the south."],
+["Deportes Concepción","Deportes Conce","el León de Collao, los Lilas","Concepción","VIII","Ester Roa Rebolledo",30448,1966,["#7B4FA0","#FFFFFF"],0,null,9,"A passionate, working-class following around Concepción.","Universidad de Concepción and Huachipato","New York Giants","The bigger, older club sharing a stadium with a crosstown rival.","Was expelled from pro football in 2016 over debts, rebuilt from the bottom, and returned to the top flight for 2026."],
+["Palestino","Palestino","los Árabes, el Tino-Tino","Santiago (La Cisterna)","RM","Municipal de La Cisterna",8000,1920,["#008C45","#D52B1E"],2,"1978",10,"Backed by Chile's large Palestinian community, the biggest outside the Middle East.","Audax Italiano and Unión Española, the other colonia clubs","Buffalo Bills","A small, tight-knit community that shows up for its team no matter what.","Its shirts carry the colors of the Palestinian flag."],
+["Huachipato","Huachipato","los Acereros","Talcahuano","VIII","Huachipato-CAP Acero",10032,1947,["#0033A0","#111111"],3,"2023",11,"Steelworkers' families in Talcahuano and Concepción.","Deportes Concepción and Universidad de Concepción","Pittsburgh Steelers","A club born from a steel mill, built on youth players and grit.","Created by the CAP steel company, and known for developing young talent."],
+["O'Higgins","O'Higgins","el Capo de Provincia, los Celestes","Rancagua","VI","El Teniente",12476,1955,["#56A0D3","#FFFFFF"],1,"2013",12,"Rancagua's copper-mining families, proud of being the biggest club outside Santiago.","Regional rivals near Santiago","Cleveland Browns","A blue-collar mining town, a loyal crowd, and one big title to remember.","Won its only title in the 2013 Apertura. Its stadium is named after the El Teniente copper mine."],
+["Audax Italiano","Audax","los Itálicos, los Tanos","Santiago (La Florida)","RM","Bicentenario de La Florida",11637,1910,["#008C45","#FFFFFF"],4,"1957",13,"Rooted in Santiago's Italian community, with a small but steady following.","Palestino and Unión Española, the other colonia clubs","Arizona Cardinals","One of the oldest clubs around, with titles long in the past.","Founded by Italian immigrants. Wears green like the Italian flag."],
+["Cobresal","Cobresal","los Mineros","El Salvador","III","El Cobre",11240,1979,["#F28C28","#FFFFFF"],1,"2015",14,"A tiny copper-mining town in the desert, plus fans across the north.","Cobreloa, in the Clásico Minero","Green Bay Packers","The smallest-town club in the league, owned by its community's industry.","The stadium holds more people than live in El Salvador. Won the 2015 Clausura."],
+["Unión La Calera","La Calera","los Cementeros","La Calera","V","Nicolás Chahuán Nazar",8353,1954,["#D52B1E","#FFFFFF"],0,null,15,"A cement-industry town in the Aconcagua valley.","Regional rivals in Valparaíso","Jacksonville Jaguars","A small market club that goes up and down.","Relegated at the end of 2026."],
+["Universidad de Concepción","U de Conce","el Campanil","Concepción","VIII","Ester Roa Rebolledo",30448,1994,["#FFD100","#0033A0"],0,null,16,"Students and alumni of the University of Concepción.","Deportes Concepción and Huachipato","New York Jets","The younger tenant sharing a stadium with a crosstown rival.","Named after the university's bell tower. Won the Copa Chile twice. Relegated at the end of 2026."]
+];
+const MAXCAP = Math.max(...CLUBS.map(c=>c[6]));
+const REGION_NAME = Object.fromEntries(REGIONS.map(r=>[r[0],r[1]]));
+function formOf(pos){ return pos<=3?["top","Title contender"]:pos<=8?["up","Upper half"]:pos<=12?["mid","Mid-table"]:["low","Struggling"] }
+function fmt(n){ return n.toLocaleString("en-US") }
+function renderRegions(){
+  $("regions").innerHTML = REGIONS.map(r=>
+    '<li class="region"><div class="region-rail"><span class="rn">'+esc(r[0])+'</span><span class="zone">'+esc(r[3])+'</span></div>'+
+    '<div class="region-body"><h3>'+esc(r[1])+'</h3>'+
+    '<div class="meta"><span>Capital <b>'+esc(r[2])+'</b></span><span>'+r[4].length+' provinces</span></div>'+
+    '<div class="provs">'+r[4].map(pv=>'<span class="prov">'+esc(pv[0])+' <span>· '+esc(pv[1])+'</span></span>').join("")+'</div>'+
+    '<ul class="cities">'+r[5].map(c=>'<li><b>'+esc(c[0])+'.</b> '+esc(c[1])+'</li>').join("")+'</ul>'+
+    '<p class="club-say">'+esc(r[6])+'</p></div></li>').join("");
+}
+function renderClubs(){
+  $("clubs").innerHTML = CLUBS.map(c=>{
+    const [f,flabel]=formOf(c[11]);
+    const crest='<svg class="crest" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="'+c[8][0]+'"/><path d="M23 0A23 23 0 0 1 23 46Z" fill="'+c[8][1]+'"/></svg>';
+    return '<article class="club">'+
+      '<div class="club-head">'+crest+'<div><h3>'+esc(c[0])+'</h3><div class="nick">'+esc(c[2])+'</div></div>'+
+      '<div class="pos">2026 finish<b>'+c[11]+'</b><span class="form '+f+'">'+flabel+'</span></div></div>'+
+      '<div class="club-body">'+
+        '<div class="fact"><span class="k">Home</span><span class="v">'+esc(c[3])+'</span><span class="club-say">'+esc(REGION_NAME[c[4]]||"")+' region</span></div>'+
+        '<div class="fact"><span class="k">League titles</span><span class="v">'+c[9]+(c[10]?' <span class="club-say">(last '+esc(c[10])+')</span>':'')+'</span>'+(c[7]?'<span class="club-say">Founded '+c[7]+'</span>':'')+'</div>'+
+        '<div class="fact wide"><span class="k">Stadium</span><span class="v">'+esc(c[5])+'</span><div class="cap"><span class="bar"><i style="width:'+(100*c[6]/MAXCAP)+'%"></i></span><span class="num">'+fmt(c[6])+' seats</span></div></div>'+
+        '<div class="fact wide"><span class="k">Who roots for them</span><span class="v">'+esc(c[12])+'</span></div>'+
+        '<div class="fact wide"><span class="k">Main rival</span><span class="v">'+esc(c[13])+'</span></div>'+
+        '<div class="fact wide nfl"><span class="k">NFL cousin</span><span class="v"><b>'+esc(c[14])+'.</b> '+esc(c[15])+'</span></div>'+
+        '<p class="club-say fact wide">'+esc(c[16])+'</p>'+
+      '</div></article>';
+  }).join("");
+}
+let sub="regions";
+document.querySelector(".sub").addEventListener("click",e=>{
+  const b=e.target.closest("[data-sub]"); if(!b) return;
+  sub=b.dataset.sub;
+  document.querySelectorAll(".sub button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  $("sub-regions").hidden = sub!=="regions"; $("sub-clubs").hidden = sub!=="clubs";
+});
+
+/* quiz */
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a }
+function opts(right, pool){ return shuffle([right].concat(shuffle([...new Set(pool.filter(x=>x!==right))]).slice(0,3))) }
+const QUIZ = [
+  ()=>{ const r=pick(REGIONS); return {q:"What is the capital of the "+r[1]+" region?", a:r[2], o:opts(r[2],REGIONS.map(x=>x[2])), why:r[2]+" is the capital of "+r[1]+"."} },
+  ()=>{ const r=pick(REGIONS); return {q:r[2]+" is the capital of which region?", a:r[1], o:opts(r[1],REGIONS.map(x=>x[1])), why:r[6]} },
+  ()=>{ const r=pick(REGIONS.filter(x=>x[4].length>1)); const pv=pick(r[4]); const others=REGIONS.filter(x=>x!==r).map(x=>x[1]); return {q:"The province of "+pv[0]+" is in which region?", a:r[1], o:opts(r[1],others), why:pv[0]+" province, capital "+pv[1]+", is in "+r[1]+"."} },
+  ()=>{ const r=pick(REGIONS); const c=pick(r[5]); return {q:"Which region is "+c[0]+" in?", a:r[1], o:opts(r[1],REGIONS.map(x=>x[1])), why:c[1]} },
+  ()=>{ const c=pick(CLUBS); return {q:"Which club plays its home games at "+c[5]+"?", a:c[0], o:opts(c[0],CLUBS.filter(x=>x[5]!==c[5]).map(x=>x[0])), why:c[0]+" plays at "+c[5]+", which holds "+fmt(c[6])+"."} },
+  ()=>{ const c=pick(CLUBS); return {q:"Where are "+c[0]+" based?", a:c[3], o:opts(c[3],CLUBS.map(x=>x[3])), why:c[0]+" ("+c[2]+") are from "+c[3]+"."} },
+  ()=>{ const c=pick(CLUBS); return {q:"Which club is nicknamed "+c[2].split(",")[0].trim()+"?", a:c[0], o:opts(c[0],CLUBS.map(x=>x[0])), why:c[16]} },
+  ()=>{ const c=pick(CLUBS); return {q:"My NFL cousin for the "+c[14]+" is which Chilean club?", a:c[0], o:opts(c[0],CLUBS.map(x=>x[0])), why:c[15]} }
+];
+let quiz=null, qScore=0, qSeen=0;
+function newQuiz(){ quiz=pick(QUIZ)(); quiz.done=false; renderQuiz() }
+function renderQuiz(){
+  const el=$("quiz");
+  el.innerHTML='<div class="quiz-top"><p class="eyebrow">Quick quiz</p><span class="score">'+qScore+' right of '+qSeen+'</span></div>'+
+    '<p class="q">'+esc(quiz.q)+'</p>'+
+    '<div class="opts">'+quiz.o.map((o,i)=>{
+      let cls="opt"; if(quiz.done){ if(o===quiz.a) cls+=" right"; else if(o===quiz.picked) cls+=" wrong" }
+      return '<button class="'+cls+'" data-i="'+i+'"'+(quiz.done?' disabled':'')+'>'+esc(o)+'</button>' }).join("")+'</div>'+
+    '<div class="quiz-foot"><p>'+(quiz.done?esc((quiz.picked===quiz.a?"Correct. ":"Not quite. ")+quiz.why):"Pick an answer.")+'</p>'+
+    (quiz.done?'<button class="btn primary" data-next style="flex:none">Next question</button>':'')+'</div>';
+}
+$("quiz").addEventListener("click",e=>{
+  if(e.target.closest("[data-next]")){ newQuiz(); return }
+  const b=e.target.closest("[data-i]"); if(!b||quiz.done) return;
+  quiz.picked=quiz.o[+b.dataset.i]; quiz.done=true; qSeen++; if(quiz.picked===quiz.a) qScore++;
+  renderQuiz();
+});
+renderRegions(); renderClubs(); newQuiz();
+
+let view="practice";
+function route(){
+  view = location.hash==="#library" ? "library" : location.hash==="#chile" ? "chile" : "practice";
+  $("view-chile").hidden = view!=="chile"; $("foot").hidden = view==="chile"; $("progress").hidden = view==="chile";
+  $("tab-chile").toggleAttribute("aria-current",false);
+  $("view-practice").hidden = view!=="practice";
+  $("view-library").hidden = view!=="library"; $("lib-bar").hidden = view!=="library";
+  $("tab-practice").toggleAttribute("aria-current",false); $("tab-library").toggleAttribute("aria-current",false);
+  $("tab-"+view).setAttribute("aria-current","page");
+  requestAnimationFrame(fitAll);
+}
+window.addEventListener("hashchange",route);
+async function connectDesktop(){
+  if(!window.claude||!window.claude.use) return;
+  let d=null; try{ d = await window.claude.use("desktop") }catch(e){ return }
+  if(!d) return;
+  if(d.app && d.app.dock){ avocadoIcon().then(u=>d.app.dock.setIcon(u)).catch(()=>{}); return }
+  const btn=$("install"), label=btn.querySelector("span");
+  const offer = async state=>{
+    if(state==="opened"||state==="cancelled") return;
+    if(state==="installed" && d.install.open){ label.textContent="Open app"; btn.hidden=false; btn.onclick=()=>d.install.open().then(offer,()=>{}) }
+    else if(state==="available"){ label.textContent="Install app"; btn.hidden=false; btn.onclick=()=>d.install.request().then(offer,()=>{}) }
+    else btn.hidden=true;
+  };
+  try{ offer(await d.install.state()) }catch(e){}
+}
+function avocadoIcon(){
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#EDF0E7"/><g transform="translate(32 28) scale(3)"><path fill="#3F5A2A" d="M32 5c-9 0-14 9-15 18-1 7-6 11-6 20 0 11 9 17 21 17s21-6 21-17c0-9-5-13-6-20-1-9-6-18-15-18z"/><path fill="#D3DD8C" d="M32 10c-6 0-10 7-11 14-1 7-5 11-5 19 0 8 7 12 16 12s16-4 16-12c0-8-4-12-5-19-1-7-5-14-11-14z"/><circle fill="#7A4A2A" cx="32" cy="41" r="9.5"/></g></svg>';
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256; c.getContext("2d").drawImage(img,0,0,256,256); res(c.toDataURL("image/png")) };
+    img.onerror=rej;
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  });
+}
+route(); renderAll(); connect(); connectTts(); connectDesktop();
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
