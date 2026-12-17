@@ -90,7 +90,20 @@ h1{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;margi
 .tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
 
 .lib-bar{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}
-.lib-bar .search{flex:1 1 240px;padding:10px 18px}
+.search-wrap{flex:1 1 240px;min-width:0;position:relative;display:flex;align-items:center}
+.search-wrap svg{position:absolute;left:15px;width:17px;height:17px;fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.search-wrap .q-key{position:absolute;right:14px;pointer-events:none}
+.search-wrap:focus-within .q-key{display:none}
+.lib-bar .search{flex:1 1 auto;width:100%;padding:10px 40px 10px 40px}
+.rv{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;color:var(--ink-2)}
+.rv svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.rv:hover{background:var(--surface-2)}
+.rv[aria-pressed="true"]{background:var(--learn-solid);border-color:var(--learn-solid);color:var(--bg)}
+.rv[aria-pressed="true"] svg{fill:currentColor}
+.row .rv{width:32px;height:32px}.row .rv svg{width:14px;height:14px}
+.btn.save svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.btn.save[aria-pressed="true"]{border-color:var(--learn-solid);color:var(--learn-solid)}
+.btn.save[aria-pressed="true"] svg{fill:currentColor}
 .lib-bar .filters{min-width:0}
 /* Progress with landscape */
 .progress{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column}
@@ -214,7 +227,7 @@ kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid curr
   .tag{display:none}
   .logo{width:40px;height:40px}
   h1{font-size:30px}
-  .lib-bar .search{flex-basis:100%}
+  .search-wrap{flex-basis:100%}.search-wrap .q-key{display:none}
   .lib-bar .filters{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:2px}
   .lib-bar .f{flex:none}
 }
@@ -345,6 +358,10 @@ kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid curr
     <path style="fill:none;stroke:var(--ink);stroke-width:2" d="M32.0 23.0L32.0 14.0M40.6 29.2L49.1 26.4M37.3 39.3L42.6 46.6M26.7 39.3L21.4 46.6M23.4 29.2L14.9 26.4"/>
     <circle style="fill:none;stroke:var(--ink);stroke-width:2.5" cx="32" cy="32" r="25"/>
   </symbol>
+  <symbol id="i-review" viewBox="0 0 64 64">
+    <path style="fill:var(--learn-solid)" d="M18 8h28a4 4 0 014 4v44L32 44 14 56V12a4 4 0 014-4z"/>
+    <path style="fill:none;stroke:var(--bg);stroke-width:4;stroke-linecap:round;stroke-linejoin:round" d="M24 25l6 6 11-12"/>
+  </symbol>
   <symbol id="i-saved" viewBox="0 0 64 64">
     <path style="fill:var(--accent)" d="M18 8h28a4 4 0 014 4v44L32 44 14 56V12a4 4 0 014-4z"/>
   </symbol>
@@ -366,9 +383,9 @@ kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid curr
       <a href="#chile" id="tab-chile">Chile</a>
     </nav>
     </div>
-    <div class="lib-bar" id="lib-bar" hidden>
-      <input class="search" id="q" type="search" placeholder="Search a word or meaning" aria-label="Search slang">
-      <div class="filters" id="filters"></div>
+    <div class="lib-bar" id="lib-bar">
+      <div class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.800-3.800"/></svg><input class="search" id="q" type="search" placeholder="Search words or meanings" aria-label="Search slang" autocomplete="off"><kbd class="q-key" aria-hidden="true">/</kbd></div>
+      <div class="filters" id="filters" hidden></div>
     </div>
   </header>
 
@@ -407,7 +424,7 @@ kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid curr
       <article class="card" id="card" aria-live="polite"></article>
       <aside class="side">
         <h2>Pick a deck</h2>
-        <p>Practice shows words you have not marked as known. Unsorted words come first.</p>
+        <p>Practice shows words you have not marked as known. Unsorted words come first. Review list shows every word you saved.</p>
         <div class="cats" id="cats"></div>
       </aside>
     </section>
@@ -450,7 +467,7 @@ kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid curr
 </div>
 
 <script>
-const ICON = {all:"mountains",ig:"saved",basics:"avocado",react:"star",people:"moai",carrete:"grapes",plata:"cow",city:"mountains",habla:"speech",sports:"ball",spicy:"aji"};
+const ICON = {rv:"review",all:"mountains",ig:"saved",basics:"avocado",react:"star",people:"moai",carrete:"grapes",plata:"cow",city:"mountains",habla:"speech",sports:"ball",spicy:"aji"};
 const CATS = {
   basics:"Everyday essentials",
   react:"Moods and reactions",
@@ -735,18 +752,25 @@ try{ marks = JSON.parse(localStorage.getItem(LS)||"{}")||{} }catch(e){ marks = {
 const SEED = {"a-pata":{"s":"l","t":1797303070758},"al-toque":{"s":"l","t":1797305811730},"andar-con-cana":{"s":"l","t":1797303050800},"andar-pa-l-gato":{"s":"l","t":1797305949814},"andar-pato":{"s":"l","t":1797306042130},"arrugar":{"s":"l","t":1797305893443},"bacan":{"s":"k","t":1797302118350},"cabro-cabra":{"s":"l","t":1797306752959},"cachai":{"s":"k","t":1797333359090},"cacheton":{"s":"l","t":1797333395339},"cachureos":{"s":"l","t":1797305734123},"cahuin":{"s":"l","t":1797333373881},"cansao-pesao":{"s":"l","t":1797306721593},"cara-de-palo":{"s":"l","t":1797306874516},"carrete":{"s":"k","t":1797303220964},"chela":{"s":"k","t":1797303222851},"chorearse":{"s":"l","t":1797305826558},"choro":{"s":"k","t":1797305904859},"chucha":{"s":"k","t":1797303197392},"chueco":{"s":"l","t":1797306861364},"chuta":{"s":"k","t":1797305963481},"como-estai-po":{"s":"k","t":1797303290376},"completo":{"s":"k","t":1797305908679},"ctm":{"s":"k","t":1797302139872},"cuico-cuica":{"s":"k","t":1797306808080},"dale":{"s":"k","t":1797303088750},"estai-queri-andai":{"s":"k","t":1797302042247},"estoy-chato":{"s":"l","t":1797333369006},"flaite":{"s":"l","t":1797306851528},"fome":{"s":"k","t":1797333362711},"funar":{"s":"l","t":1797305744500},"gamba":{"s":"l","t":1797306618293},"ganso":{"s":"l","t":1797305751908},"gil":{"s":"l","t":1797333391181},"gorrear":{"s":"l","t":1797306864532},"guagua":{"s":"k","t":1797306830093},"guaton-guatona":{"s":"l","t":1797306867543},"hablar-puras-weas":{"s":"k","t":1797302124451},"hacer-perro-muerto":{"s":"l","t":1797305987903},"hacer-una-vaca":{"s":"l","t":1797306033780},"huaso":{"s":"k","t":1797306824639},"jote":{"s":"l","t":1797306766076},"la-raja":{"s":"k","t":1797302098612},"lolo-lola":{"s":"l","t":1797303100292},"longi":{"s":"l","t":1797306871013},"luca":{"s":"k","t":1797306038246},"ma-o-meno":{"s":"k","t":1797302174089},"maestro-chasquilla":{"s":"l","t":1797306883453},"malulo":{"s":"l","t":1797305708546},"manso":{"s":"l","t":1797303028092},"marca-chancho":{"s":"l","t":1797306049101},"me-cabrie":{"s":"l","t":1797302134422},"me-da-lata":{"s":"l","t":1797302148160},"me-quede-pegado":{"s":"l","t":1797302178223},"meter-la-pata":{"s":"l","t":1797305932762},"milico":{"s":"l","t":1797333398675},"mino-mina":{"s":"l","t":1797306813908},"nana":{"s":"k","t":1797306738397},"nanai":{"s":"l","t":1797305769104},"no-estoy-ni-ahi":{"s":"l","t":1797302111585},"pa":{"s":"k","t":1797306633184},"paco":{"s":"l","t":1797303083809},"pagar-el-piso":{"s":"l","t":1797306007885},"paleteado":{"s":"l","t":1797306769785},"paracaidista":{"s":"l","t":1797306841998},"paso-la-vieja":{"s":"l","t":1797333377431},"patio-de-los-callados":{"s":"l","t":1797333380806},"patiperro":{"s":"l","t":1797306749939},"pato-malo":{"s":"l","t":1797306858131},"pega":{"s":"l","t":1797306273006},"pesado":{"s":"l","t":1797306773864},"picada":{"s":"l","t":1797306575555},"picado":{"s":"l","t":1797305959313},"pierna-peluda-pierna-suave":{"s":"l","t":1797306796589},"piscola":{"s":"k","t":1797303242550},"pituto":{"s":"l","t":1797306595643},"plata":{"s":"k","t":1797306277821},"po":{"s":"k","t":1797302142733},"pololear":{"s":"k","t":1797306816532},"pololo-polola":{"s":"k","t":1797306844156},"poto":{"s":"l","t":1797305915347},"previa":{"s":"l","t":1797305790972},"quiltro":{"s":"l","t":1797305696620},"quina":{"s":"l","t":1797306024184},"sapo":{"s":"l","t":1797306741447},"se-cree-la-muerte":{"s":"l","t":1797306877708},"sipo-nopo":{"s":"k","t":1797306627102},"tata":{"s":"l","t":1797306827918},"un-ratito-al-tirito":{"s":"k","t":1797306657993},"viva-chile-mierda":{"s":"k","t":1797303261426},"vo":{"s":"l","t":1797306683921},"yapa":{"s":"l","t":1797306613360}};
 Object.keys(SEED).forEach(k=>{ if(BY_ID[k]&&(!marks[k]||SEED[k].t>(marks[k].t||0))) marks[k]=SEED[k] });
 try{ localStorage.setItem(LS, JSON.stringify(marks)) }catch(e){}
+const isRev = id => !!(marks[id] && marks[id].r);
 const st = id => { const m = marks[id]; return m && (m.s==="k"||m.s==="l") ? m.s : "n" };
 function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(marks)) }catch(e){} }
 
 let db=null, uid=null; const chain={};
 function push(id){
   if(!db||!uid) return;
-  const rec = Object.assign({id}, marks[id]);
+  const m = marks[id], rec = {id, s:m.s, t:m.t}; if(m.r) rec.r = 1;
   chain[id] = (chain[id]||Promise.resolve()).then(()=>db.doc("data/users/"+uid+"/"+id).set(rec)).then(()=>setSync(true)).catch(()=>setSync(false));
 }
 function setSync(ok){ $("sync").textContent = ok ? "Progress is saved to your Claude account and follows you across devices." : "Progress is saved on this device." }
 function setMark(id,s){
-  marks[id] = {s, t:Date.now()};
+  const r = isRev(id);
+  marks[id] = {s, t:Date.now()}; if(r) marks[id].r = 1;
+  saveLocal(); push(id); refresh(id);
+}
+function setRev(id){
+  const on = !isRev(id);
+  marks[id] = {s:st(id), t:Date.now()}; if(on) marks[id].r = 1;
   saveLocal(); push(id); refresh(id);
 }
 async function connect(){
@@ -758,7 +782,7 @@ async function connect(){
     const snap = await d.collection("data/users/"+id).get();
     db=d; uid=id;
     const remote={};
-    (snap.docs||[]).forEach(x=>{ const v=x.data(); if(v&&v.id&&BY_ID[v.id]) remote[v.id]={s:v.s,t:v.t||0} });
+    (snap.docs||[]).forEach(x=>{ const v=x.data(); if(v&&v.id&&BY_ID[v.id]) { remote[v.id]={s:v.s,t:v.t||0}; if(v.r) remote[v.id].r=1 } });
     let changed=false;
     Object.keys(remote).forEach(k=>{ if(!marks[k]||remote[k].t>(marks[k].t||0)){ marks[k]=remote[k]; changed=true } });
     Object.keys(marks).forEach(k=>{ if(BY_ID[k]&&(!remote[k]||(marks[k].t||0)>remote[k].t)) push(k) });
@@ -795,6 +819,7 @@ function say(text, btn){
   if(tts){ tts.speak(t,{language:"es"}).then(done,done); return }
   done();
 }
+const RV_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/></svg>';
 const SAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.500a5 5 0 010 7"/><path d="M18.500 5.500a9 9 0 010 13"/></svg>';
 
 /* ---------- counts ---------- */
@@ -812,21 +837,27 @@ let deck="all";       // 'all' | 'ig' | category key
 const order = TERMS.map(x=>x.id);
 for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]] }
 let current=null, revealed=false; const skipped=new Set();
-const inDeck = x => deck==="all" || (deck==="ig"?x.ig:x.c===deck);
+const inDeck = x => deck==="all" || (deck==="rv"?isRev(x.id):deck==="ig"?x.ig:x.c===deck);
 function deckList(){ return TERMS.filter(inDeck) }
 function pickNext(){
-  const pool = order.map(id=>BY_ID[id]).filter(x=>inDeck(x)&&st(x.id)!=="k");
+  const pool = order.map(id=>BY_ID[id]).filter(x=>inDeck(x)&&(deck==="rv"||st(x.id)!=="k"));
   let fresh = pool.filter(x=>!skipped.has(x.id));
   if(!fresh.length && pool.length){ skipped.clear(); fresh=pool }
   const unsorted = fresh.filter(x=>st(x.id)==="n");
   const next = (unsorted[0]||fresh[0]||null);
   current = next ? next.id : null; revealed=false;
 }
-function deckName(){ return deck==="all"?"All slang":deck==="ig"?"From your saves":CATS[deck] }
+function deckName(){ return deck==="rv"?"Review list":deck==="all"?"All slang":deck==="ig"?"From your saves":CATS[deck] }
 function renderCard(){
   const el=$("card");
-  if(!current||!BY_ID[current]||!inDeck(BY_ID[current])||st(current)==="k"&&!revealed) pickNext();
+  if(!current||!BY_ID[current]||!inDeck(BY_ID[current])||st(current)==="k"&&!revealed&&deck!=="rv") pickNext();
   const list=deckList(), c=count(list);
+  if(!current&&deck==="rv"){
+    el.innerHTML='<div class="card-head"><span>Review list</span><span class="num">0 saved</span></div>'+
+      '<div class="card-body done"><h2>Nothing saved yet.</h2><p class="prompt">Use Save for review on any card, or the bookmark next to a word in All slang, and it will show up here.</p></div>'+
+      '<div class="card-actions"><a class="btn primary" href="#library" style="text-decoration:none">Open All slang</a></div>';
+    return;
+  }
   if(!current){
     el.innerHTML='<div class="card-head"><span>'+esc(deckName())+'</span><span class="num">'+c.k+' of '+list.length+' known</span></div>'+
       '<div class="card-body done"><h2>Lo cachai todo.</h2><p class="prompt">You have marked every word in this deck as known. Pick another deck, or review them in All slang.</p></div>'+
@@ -836,7 +867,7 @@ function renderCard(){
   const x=BY_ID[current], s=st(x.id); el.dataset.c=x.c;
   const left = list.length-c.k;
   el.innerHTML =
-    '<div class="card-head"><span>'+esc(deckName())+'</span><span class="num">'+left+' left to learn</span></div>'+
+    '<div class="card-head"><span>'+esc(deckName())+'</span><span class="num">'+(deck==="rv"?list.length+' saved':left+' left to learn')+'</span></div>'+
     '<div class="card-body"><div class="card-main">'+
       '<div class="chips"><span class="chip cc" data-c="'+x.c+'">'+esc(CATS[x.c])+'</span>'+(x.ig?'<span class="chip ig">From your saves</span>':'')+(x.c==="spicy"?'<span class="chip v">Vulgar</span>':'')+(s==="l"?'<span class="chip l">Learning</span>':'')+'</div>'+
       '<div class="term-row"><h2 class="term" lang="es">'+esc(x.t)+'</h2><button class="say" data-say="'+esc(x.t)+'" aria-label="Hear it">'+SAY_ICON+'</button></div>'+
@@ -848,6 +879,7 @@ function renderCard(){
       (revealed
         ? '<button class="btn know" data-act="k">Lo cacho <small>I knew it</small> <kbd>K</kbd></button><button class="btn learn" data-act="l">Todavía no <small>Still learning</small> <kbd>L</kbd></button>'
         : '<button class="btn primary" data-act="reveal">Show meaning <kbd>Space</kbd></button><button class="btn" data-act="skip">Skip</button>')+
+      '<button class="btn save" data-act="rv" aria-pressed="'+isRev(x.id)+'">'+RV_ICON+(isRev(x.id)?'On review list':'Save for review')+' <kbd>S</kbd></button>'+
     '</div>';
   fitTerm(el.querySelector(".term"),24);
 }
@@ -863,6 +895,7 @@ window.addEventListener("resize",()=>{ clearTimeout(fitAll.t); fitAll.t=setTimeo
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitAll);
 function act(a){
   if(!current) return;
+  if(a==="rv"){ setRev(current); return }
   if(a==="reveal"){ revealed=true; renderCard(); return }
   if(a==="skip"){ skipped.add(current); current=null; renderCard(); return }
   if(a==="k"||a==="l"){ const id=current; skipped.add(id); current=null; revealed=false; setMark(id,a) }
@@ -879,14 +912,15 @@ document.addEventListener("keydown",e=>{
   else if(k==="k"&&revealed) act("k");
   else if(k==="l"&&revealed) act("l");
   else if(k==="arrowright"&&!revealed) act("skip");
+  else if(k==="s") act("rv");
 });
 function renderCats(){
-  const rows=[["all","All slang",TERMS],["ig","From your saves",TERMS.filter(x=>x.ig)]]
+  const rows=[["all","All slang",TERMS],["rv","Review list",TERMS.filter(x=>isRev(x.id))],["ig","From your saves",TERMS.filter(x=>x.ig)]]
     .concat(Object.keys(CATS).map(k=>[k,CATS[k],TERMS.filter(x=>x.c===k)]));
   $("cats").innerHTML = rows.map(([k,name,list])=>{
     const c=count(list), n=list.length;
-    return '<button class="cat" data-c="'+k+'" data-deck="'+k+'" aria-pressed="'+(deck===k)+'"><svg class="ci" aria-hidden="true"><use href="#i-'+ICON[k]+'"/></svg><span class="name">'+esc(name)+'</span><span class="n">'+c.k+' / '+n+'</span>'+
-      '<span class="bar"><i class="k" style="width:'+(100*c.k/n)+'%"></i><i class="l" style="width:'+(100*c.l/n)+'%"></i></span></button>';
+    return '<button class="cat" data-c="'+k+'" data-deck="'+k+'" aria-pressed="'+(deck===k)+'"><svg class="ci" aria-hidden="true"><use href="#i-'+ICON[k]+'"/></svg><span class="name">'+esc(name)+'</span><span class="n">'+(k==="rv"?n+' saved':c.k+' / '+n)+'</span>'+
+      '<span class="bar"><i class="k" style="width:'+(100*c.k/(n||1))+'%"></i><i class="l" style="width:'+(100*c.l/(n||1))+'%"></i></span></button>';
   }).join("");
 }
 $("cats").addEventListener("click",e=>{
@@ -896,9 +930,9 @@ $("cats").addEventListener("click",e=>{
 
 /* ---------- library ---------- */
 let fStatus="all", fCat="all", query="";
-const FILTERS=[["all","All"],["n","Not sorted"],["l","Learning"],["k","Know"],["ig","From your saves"]];
+const FILTERS=[["all","All"],["rv","Review list"],["n","Not sorted"],["l","Learning"],["k","Know"],["ig","From your saves"]];
 function renderFilters(){
-  const c=count(TERMS); const n={all:TERMS.length,n:c.n,l:c.l,k:c.k,ig:TERMS.filter(x=>x.ig).length};
+  const c=count(TERMS); const n={rv:TERMS.filter(x=>isRev(x.id)).length,all:TERMS.length,n:c.n,l:c.l,k:c.k,ig:TERMS.filter(x=>x.ig).length};
   $("filters").innerHTML=FILTERS.map(([k,name])=>'<button class="f" data-f="'+k+'" aria-pressed="'+(fStatus===k)+'">'+name+' '+n[k]+'</button>').join("");
 }
 function norm(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
@@ -906,26 +940,37 @@ function rowHtml(x){
   const s=st(x.id);
   return '<li class="row" data-id="'+x.id+'" data-s="'+s+'">'+
     '<div class="row-main"><div class="row-top"><h3 lang="es">'+esc(x.t)+'</h3><button class="say" data-say="'+esc(x.t)+'" aria-label="Hear '+esc(x.t)+'">'+SAY_ICON+'</button>'+
+    '<button class="rv" data-rv aria-pressed="'+isRev(x.id)+'" aria-label="Save '+esc(x.t)+' for review" title="Save for review">'+RV_ICON+'</button>'+
     '<span class="chip cc" data-c="'+x.c+'">'+esc(CATS[x.c])+'</span>'+(x.ig?'<span class="chip ig">From your saves</span>':'')+(x.c==="spicy"?'<span class="chip v">Vulgar</span>':'')+'</div>'+
     '<p class="m secret">'+esc(x.m)+'</p><p class="ex secret"><button class="say" data-say="'+esc(x.ex)+'" aria-label="Hear the example">'+SAY_ICON+'</button><span class="es" lang="es">'+esc(x.ex)+'</span><br><span class="en">'+esc(x.en)+'</span></p></div>'+
     '<div class="seg" role="group" aria-label="Mark '+esc(x.t)+'"><button data-s="k" aria-pressed="'+(s==="k")+'">Lo cacho</button><button data-s="l" aria-pressed="'+(s==="l")+'">Learning</button></div></li>';
 }
 function renderList(){
   const q=norm(query.trim());
-  const list=TERMS.filter(x=>(fCat==="all"||x.c===fCat)&&(fStatus==="all"||(fStatus==="ig"?x.ig:st(x.id)===fStatus))&&(!q||norm(x.t+" "+x.m+" "+x.ex+" "+x.en).includes(q)))
+  const list=TERMS.filter(x=>(fCat==="all"||x.c===fCat)&&(fStatus==="all"||(fStatus==="rv"?isRev(x.id):fStatus==="ig"?x.ig:st(x.id)===fStatus))&&(!q||norm(x.t+" "+x.m+" "+x.ex+" "+x.en).includes(q)))
     .sort((a,b)=>norm(a.t).replace(/[^a-z]/g,"").localeCompare(norm(b.t).replace(/[^a-z]/g,"")));
-  $("list").innerHTML = list.length ? list.map(rowHtml).join("") : '<li class="empty">No words match. Clear the search or pick another filter.</li>';
+  $("list").innerHTML = list.length ? list.map(rowHtml).join("") : '<li class="empty">'+(fStatus==="rv"&&!q?'Your review list is empty. Tap the bookmark next to any word to save it here.':'No words match. Clear the search or pick another filter.')+'</li>';
   if(view==="library") document.querySelectorAll(".row h3").forEach(h=>fitTerm(h,16));
 }
 $("list").addEventListener("click",e=>{
   const sb=e.target.closest("[data-say]"); if(sb){ e.stopPropagation(); say(sb.dataset.say, sb); return }
   const row=e.target.closest(".row"); if(!row) return;
+  if(e.target.closest("[data-rv]")){ setRev(row.dataset.id); return }
   const b=e.target.closest(".seg button");
   if(b){ const id=row.dataset.id; setMark(id, st(id)===b.dataset.s ? "n" : b.dataset.s); return }
   if(e.target.closest(".secret")) row.classList.add("open");
 });
 $("filters").addEventListener("click",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; fStatus=b.dataset.f; renderFilters(); renderList() });
-$("q").addEventListener("input",e=>{ query=e.target.value; renderList() });
+$("q").addEventListener("input",e=>{
+  query=e.target.value;
+  if(view!=="library"&&query.trim()){ fStatus="all"; fCat="all"; $("cat-sel").value="all"; renderFilters(); location.hash="#library" }
+  renderList();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="/"||e.metaKey||e.ctrlKey||e.altKey) return;
+  const tag=(e.target.tagName||"").toLowerCase(); if(tag==="input"||tag==="select"||tag==="textarea") return;
+  e.preventDefault(); $("q").focus(); $("q").select();
+});
 $("cat-sel").innerHTML='<option value="all">All categories</option>'+Object.keys(CATS).map(k=>'<option value="'+k+'">'+esc(CATS[k])+'</option>').join("");
 $("cat-sel").addEventListener("change",e=>{ fCat=e.target.value; renderList() });
 $("hide").addEventListener("change",e=>{ $("list").classList.toggle("hide-m",e.target.checked); document.querySelectorAll(".row.open").forEach(r=>r.classList.remove("open")) });
@@ -936,8 +981,8 @@ function refresh(id){
   const row=document.querySelector('.row[data-id="'+id+'"]');
   if(row){
     const s=st(id);
-    if(fStatus!=="all"&&fStatus!=="ig"&&fStatus!==s){ row.remove(); if(!$("list").children.length) renderList() }
-    else { row.dataset.s=s; row.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===s))) }
+    if(fStatus==="rv"?!isRev(id):(fStatus!=="all"&&fStatus!=="ig"&&fStatus!==s)){ row.remove(); if(!$("list").children.length) renderList() }
+    else { row.dataset.s=s; row.querySelector(".rv").setAttribute("aria-pressed",String(isRev(id))); row.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===s))) }
   }
 }
 function renderAll(){ renderHeader(); renderCats(); renderFilters(); renderCard(); renderList() }
@@ -1061,7 +1106,7 @@ function route(){
   $("view-chile").hidden = view!=="chile"; $("foot").hidden = view==="chile"; $("progress").hidden = view==="chile";
   $("tab-chile").toggleAttribute("aria-current",false);
   $("view-practice").hidden = view!=="practice";
-  $("view-library").hidden = view!=="library"; $("lib-bar").hidden = view!=="library";
+  $("view-library").hidden = view!=="library"; $("filters").hidden = view!=="library";
   $("tab-practice").toggleAttribute("aria-current",false); $("tab-library").toggleAttribute("aria-current",false);
   $("tab-"+view).setAttribute("aria-current","page");
   requestAnimationFrame(fitAll);
