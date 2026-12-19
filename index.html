@@ -8,8 +8,7 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#EFE7D6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151311" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EFE7D6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cachai">
@@ -49,22 +48,6 @@
   --body:"IBM Plex Sans Condensed","Avenir Next Condensed","Roboto Condensed",system-ui,sans-serif;
   --r-lg:0px; --r-md:0px; --r-pill:0px;
   color-scheme:light;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#151311;--surface:#1D1A17;--surface-2:#2A2622;--ink:#EFE7D6;--ink-2:#B5AB9A;--line:#EFE7D6;--soft:#4A433B;
-    --accent:#EFE7D6;--on-accent:#151311;--know:#EFE7D6;--on-know:#151311;--learn:#3A1C17;--on-learn:#F2A497;--learn-solid:#E8604B;
-    --avo-skin:#5E8A3A;--avo-flesh:#D6DF96;--pit:#7A4A2A;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
-    --grape:#E8604B;--leaf:#EFE7D6;--hide:#151311;--spot:#EFE7D6;--snout:#2A2622;--aji:#E8604B;--teal:#EFE7D6;--pitch:#EFE7D6;--mid:#9C9283;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#151311;--surface:#1D1A17;--surface-2:#2A2622;--ink:#EFE7D6;--ink-2:#B5AB9A;--line:#EFE7D6;--soft:#4A433B;
-    --accent:#EFE7D6;--on-accent:#151311;--know:#EFE7D6;--on-know:#151311;--learn:#3A1C17;--on-learn:#F2A497;--learn-solid:#E8604B;
-    --avo-skin:#5E8A3A;--avo-flesh:#D6DF96;--pit:#7A4A2A;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
-    --grape:#E8604B;--leaf:#EFE7D6;--hide:#151311;--spot:#EFE7D6;--snout:#2A2622;--aji:#E8604B;--teal:#EFE7D6;--pitch:#EFE7D6;--mid:#9C9283;
-    color-scheme:dark;
 }
 [data-c="basics"]{--cat:var(--ink)}
 [data-c="react"]{--cat:var(--learn-solid)}
