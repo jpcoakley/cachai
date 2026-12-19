@@ -40,7 +40,7 @@
   --learn-solid:#B8281A;   /* imprenta red, the only colour */
   --mid:#6B6257;
   /* woodcut palette: ink, paper, one red */
-  --avo-skin:#151311; --avo-flesh:#F7F2E7; --pit:#B8281A;
+  --avo-skin:#3F6B2A; --avo-flesh:#D6DF96; --pit:#7A4A2A;
   --stone:#8A7F70; --stone-d:#151311;
   --andes:#151311; --andes-far:#8A7F70; --snow:#F7F2E7; --sky:#F7F2E7; --sun:#B8281A;
   --grape:#B8281A; --leaf:#151311; --hide:#F7F2E7; --spot:#151311; --snout:#E4DAC4; --aji:#B8281A; --teal:#151311; --pitch:#151311;
@@ -54,7 +54,7 @@
   :root:not([data-theme="light"]){
     --bg:#151311;--surface:#1D1A17;--surface-2:#2A2622;--ink:#EFE7D6;--ink-2:#B5AB9A;--line:#EFE7D6;--soft:#4A433B;
     --accent:#EFE7D6;--on-accent:#151311;--know:#EFE7D6;--on-know:#151311;--learn:#3A1C17;--on-learn:#F2A497;--learn-solid:#E8604B;
-    --avo-skin:#EFE7D6;--avo-flesh:#151311;--pit:#E8604B;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
+    --avo-skin:#5E8A3A;--avo-flesh:#D6DF96;--pit:#7A4A2A;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
     --grape:#E8604B;--leaf:#EFE7D6;--hide:#151311;--spot:#EFE7D6;--snout:#2A2622;--aji:#E8604B;--teal:#EFE7D6;--pitch:#EFE7D6;--mid:#9C9283;
     color-scheme:dark;
   }
@@ -62,7 +62,7 @@
 :root[data-theme="dark"]{
   --bg:#151311;--surface:#1D1A17;--surface-2:#2A2622;--ink:#EFE7D6;--ink-2:#B5AB9A;--line:#EFE7D6;--soft:#4A433B;
     --accent:#EFE7D6;--on-accent:#151311;--know:#EFE7D6;--on-know:#151311;--learn:#3A1C17;--on-learn:#F2A497;--learn-solid:#E8604B;
-    --avo-skin:#EFE7D6;--avo-flesh:#151311;--pit:#E8604B;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
+    --avo-skin:#5E8A3A;--avo-flesh:#D6DF96;--pit:#7A4A2A;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
     --grape:#E8604B;--leaf:#EFE7D6;--hide:#151311;--spot:#EFE7D6;--snout:#2A2622;--aji:#E8604B;--teal:#EFE7D6;--pitch:#EFE7D6;--mid:#9C9283;
     color-scheme:dark;
 }
@@ -1212,7 +1212,7 @@ async function connectDesktop(){
   try{ offer(await d.install.state()) }catch(e){}
 }
 function avocadoIcon(){
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#EFE7D6"/><g transform="translate(32 28) scale(3)"><path fill="#151311" d="M32 5c-9 0-14 9-15 18-1 7-6 11-6 20 0 11 9 17 21 17s21-6 21-17c0-9-5-13-6-20-1-9-6-18-15-18z"/><path fill="#F7F2E7" d="M32 10c-6 0-10 7-11 14-1 7-5 11-5 19 0 8 7 12 16 12s16-4 16-12c0-8-4-12-5-19-1-7-5-14-11-14z"/><circle fill="#B8281A" cx="32" cy="41" r="9.5"/></g></svg>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#EFE7D6"/><g transform="translate(32 28) scale(3)"><path fill="#3F6B2A" d="M32 5c-9 0-14 9-15 18-1 7-6 11-6 20 0 11 9 17 21 17s21-6 21-17c0-9-5-13-6-20-1-9-6-18-15-18z"/><path fill="#D6DF96" d="M32 10c-6 0-10 7-11 14-1 7-5 11-5 19 0 8 7 12 16 12s16-4 16-12c0-8-4-12-5-19-1-7-5-14-11-14z"/><circle fill="#7A4A2A" cx="32" cy="41" r="9.5"/></g></svg>';
   return new Promise((res,rej)=>{
     const img=new Image();
     img.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256; c.getContext("2d").drawImage(img,0,0,256,256); res(c.toDataURL("image/png")) };
