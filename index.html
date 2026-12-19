@@ -8,68 +8,73 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#EDF0E7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131917" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EFE7D6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151311" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cachai">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="claude:search" content="A study app for Chilean Spanish slang (chilenismos). You flip through flashcards, mark each word as known or still learning, and browse a searchable list with meanings and example sentences. Flat, calm look in sage, avocado green and wine red, with illustrations of the Andes, a moai, a cow, grapes and an avocado. Also a vocabulary tracker, modismos chilenos deck, or Spanish slang quiz.">
+<meta name="claude:search" content="A study app for Chilean Spanish slang (chilenismos). You flip through flashcards, mark each word as known or still learning, and browse a searchable list with meanings and example sentences. Styled like a lira popular broadsheet: newsprint paper, black ink, one red, worn headline type and woodcut illustrations of the Andes, a moai, a cow, grapes and an avocado. Also a vocabulary tracker, modismos chilenos deck, or Spanish slang quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600;700;800;900&family=Funnel+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Rubik:wght@700;800&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
 <style>
-/* Chilean field-guide design system
-   Idea: flat, calm, modern. Colors come from Chilean things: avocado, carmenere grapes, Andes slate, copper, snow.
-   No shadows. Hairline borders, capsule controls, flat geometric illustrations (avocado, moai, Andes, grapes, cow).
-   Layout: header, landscape strip with progress, then Practice (one card + deck panel) or the full list. */
+/* Lira popular design system (chosen by JP 2026-12-19)
+   Idea: Chile's lira popular broadsheets. Newsprint paper, black ink, one red.
+   No shadows, no rounded corners. Heavy newspaper rules (2 and 6 px), woodcut illustrations
+   where white is cut into black. Rubik Dirt for headlines, Rubik for subheads, IBM Plex Sans Condensed for text. */
 :root{
-  --bg:#EDF0E7;          /* pale sage */
-  --surface:#FBFCF8;
-  --surface-2:#E3E8DC;
-  --ink:#1E2926;         /* pine charcoal */
-  --ink-2:#5A6862;
-  --line:#C9D1C4;
-  --accent:#7A2848;      /* carmenere */
-  --on-accent:#FFFFFF;
-  --know:#5F7F34;        /* avocado */
-  --on-know:#FFFFFF;
-  --learn:#F0DDBD;       /* copper tint */
-  --on-learn:#7A421A;
-  --learn-solid:#B8682F; /* copper */
-  /* illustration palette */
-  --avo-skin:#3F5A2A; --avo-flesh:#D3DD8C; --pit:#7A4A2A;
-  --stone:#8C918E; --stone-d:#5F6563;
-  --andes:#4F7892; --andes-far:#A3B8C5; --snow:#F7F8F4; --sky:#DCE8EA; --sun:#E0A458;
-  --grape:#6B2A55; --leaf:#6E8B3D; --hide:#F3EFE3; --spot:#2E2A27; --snout:#D7A08C; --aji:#B5372B; --teal:#2E7D77; --pitch:#2F6B4F;
-  --display:"Red Hat Display","Funnel Sans","Avenir Next","Segoe UI",system-ui,sans-serif;
-  --body:"Funnel Sans","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
-  --r-lg:24px; --r-md:16px; --r-pill:999px;
+  --bg:#EFE7D6;              /* newsprint */
+  --surface:#F7F2E7;
+  --surface-2:#E4DAC4;
+  --ink:#151311;           /* press ink */
+  --ink-2:#4A433B;
+  --line:#151311;          /* rules are ink */
+  --soft:#B8AD98;        /* faded rule */
+  --accent:#151311;
+  --on-accent:#EFE7D6;
+  --know:#151311;
+  --on-know:#EFE7D6;
+  --learn:#F3D5CC;
+  --on-learn:#8E1E12;
+  --learn-solid:#B8281A;   /* imprenta red, the only colour */
+  --mid:#6B6257;
+  /* woodcut palette: ink, paper, one red */
+  --avo-skin:#151311; --avo-flesh:#F7F2E7; --pit:#B8281A;
+  --stone:#8A7F70; --stone-d:#151311;
+  --andes:#151311; --andes-far:#8A7F70; --snow:#F7F2E7; --sky:#F7F2E7; --sun:#B8281A;
+  --grape:#B8281A; --leaf:#151311; --hide:#F7F2E7; --spot:#151311; --snout:#E4DAC4; --aji:#B8281A; --teal:#151311; --pitch:#151311;
+  --display:"Rubik Dirt","Rubik","Avenir Next Condensed",system-ui,sans-serif;
+  --head:"Rubik","Avenir Next",system-ui,sans-serif;
+  --body:"IBM Plex Sans Condensed","Avenir Next Condensed","Roboto Condensed",system-ui,sans-serif;
+  --r-lg:0px; --r-md:0px; --r-pill:0px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#131917;--surface:#1B2320;--surface-2:#26302B;--ink:#ECEFE5;--ink-2:#A3AFA7;--line:#34413A;
-    --accent:#E08AA8;--on-accent:#2A0E1A;--know:#A9C46A;--on-know:#1A2410;--learn:#4A3520;--on-learn:#F0C48F;--learn-solid:#D98A4E;
-    --sky:#1E2E36;--andes:#3F6379;--andes-far:#5C7686;--hide:#E6E1D3;
+    --bg:#151311;--surface:#1D1A17;--surface-2:#2A2622;--ink:#EFE7D6;--ink-2:#B5AB9A;--line:#EFE7D6;--soft:#4A433B;
+    --accent:#EFE7D6;--on-accent:#151311;--know:#EFE7D6;--on-know:#151311;--learn:#3A1C17;--on-learn:#F2A497;--learn-solid:#E8604B;
+    --avo-skin:#EFE7D6;--avo-flesh:#151311;--pit:#E8604B;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
+    --grape:#E8604B;--leaf:#EFE7D6;--hide:#151311;--spot:#EFE7D6;--snout:#2A2622;--aji:#E8604B;--teal:#EFE7D6;--pitch:#EFE7D6;--mid:#9C9283;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#131917;--surface:#1B2320;--surface-2:#26302B;--ink:#ECEFE5;--ink-2:#A3AFA7;--line:#34413A;
-  --accent:#E08AA8;--on-accent:#2A0E1A;--know:#A9C46A;--on-know:#1A2410;--learn:#4A3520;--on-learn:#F0C48F;--learn-solid:#D98A4E;
-  --sky:#1E2E36;--andes:#3F6379;--andes-far:#5C7686;--hide:#E6E1D3;
-  color-scheme:dark;
+  --bg:#151311;--surface:#1D1A17;--surface-2:#2A2622;--ink:#EFE7D6;--ink-2:#B5AB9A;--line:#EFE7D6;--soft:#4A433B;
+    --accent:#EFE7D6;--on-accent:#151311;--know:#EFE7D6;--on-know:#151311;--learn:#3A1C17;--on-learn:#F2A497;--learn-solid:#E8604B;
+    --avo-skin:#EFE7D6;--avo-flesh:#151311;--pit:#E8604B;--stone:#4A433B;--stone-d:#EFE7D6;--andes:#EFE7D6;--andes-far:#6E655A;--snow:#151311;--sky:#1D1A17;--sun:#E8604B;
+    --grape:#E8604B;--leaf:#EFE7D6;--hide:#151311;--spot:#EFE7D6;--snout:#2A2622;--aji:#E8604B;--teal:#EFE7D6;--pitch:#EFE7D6;--mid:#9C9283;
+    color-scheme:dark;
 }
-[data-c="basics"]{--cat:var(--leaf)}
+[data-c="basics"]{--cat:var(--ink)}
 [data-c="react"]{--cat:var(--learn-solid)}
-[data-c="people"]{--cat:var(--stone)}
-[data-c="carrete"]{--cat:var(--grape)}
-[data-c="plata"]{--cat:var(--pit)}
-[data-c="city"]{--cat:var(--andes)}
-[data-c="habla"]{--cat:var(--teal)}
-[data-c="spicy"]{--cat:var(--aji)}
-[data-c="sports"]{--cat:var(--pitch)}
+[data-c="people"]{--cat:var(--mid)}
+[data-c="carrete"]{--cat:var(--learn-solid)}
+[data-c="plata"]{--cat:var(--mid)}
+[data-c="city"]{--cat:var(--ink)}
+[data-c="habla"]{--cat:var(--mid)}
+[data-c="spicy"]{--cat:var(--learn-solid)}
+[data-c="sports"]{--cat:var(--ink)}
 
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -300,6 +305,84 @@ kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid curr
   .clubs{grid-template-columns:1fr}
   .region{grid-template-columns:52px minmax(0,1fr)}
 }
+
+/* ---------- Lira popular layer ---------- */
+h1,.term,.done h2,.sec-head h2,.big b,.region-rail .rn,.pos b{font-family:var(--display);font-weight:400;font-synthesis:none;letter-spacing:0}
+h1{font-size:46px;line-height:.95}
+.tag{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+.term{font-size:clamp(46px,7.6vw,76px);line-height:.98}
+.big{font-family:var(--head);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.04em}
+.big b{font-size:52px;margin-right:6px;text-transform:none}
+.side h2,.q,.region-body h3,.club-head h3,.row h3{font-family:var(--head);font-weight:800;letter-spacing:-.01em}
+.row h3{font-size:23px}
+:focus-visible{outline:3px solid var(--learn-solid);outline-offset:2px;border-radius:0}
+.top{box-shadow:none;border-bottom:6px solid var(--ink);padding-bottom:12px}
+.tabs{background:transparent;border:2px solid var(--ink);padding:0;gap:0}
+.tabs a{font-family:var(--head);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);padding:9px 18px}
+.tabs a+a{border-left:2px solid var(--ink)}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.progress,.card,.side,.quiz{border:2px solid var(--ink);border-top-width:6px;background:var(--surface)}
+.scene{border-bottom:2px solid var(--ink)}
+.card-head{border-bottom:2px solid var(--ink);color:var(--ink);font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.14em}
+.card-art{border-radius:0;background:var(--surface-2);border:2px solid var(--ink)}
+.answer{border-top:2px solid var(--ink)}
+.meaning{font-weight:700}
+.ex{border-left:3px solid var(--cat,var(--ink))}
+.card-actions{border-top:2px solid var(--ink)}
+.btn{border:2px solid var(--ink);border-radius:0;font-family:var(--head);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.btn:hover{background:var(--surface-2)}
+.btn.primary,.btn.know{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.learn{background:transparent;border-color:var(--learn-solid);color:var(--learn-solid)}
+.btn.learn:hover{background:var(--learn)}
+.btn.primary:hover,.btn.know:hover{filter:none;background:var(--ink-2);border-color:var(--ink-2)}
+.btn small{text-transform:none;letter-spacing:0;font-family:var(--body)}
+kbd{border-radius:0}
+.chip{border-radius:0;background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-family:var(--head);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.chip.cc::before{border-radius:0}
+.chip.ig{box-shadow:inset 0 0 0 1.5px var(--soft);color:var(--ink-2)}
+.chip.v{box-shadow:inset 0 0 0 1.5px var(--learn-solid);color:var(--learn-solid)}
+.chip.l{background:var(--learn);box-shadow:none;color:var(--on-learn)}
+.say,.rv,.install,.search,select,.f,.seg,.opt,.sub,.sub button,.cat,.prov,.nfl,.empty,.region,.club,.row{border-radius:0}
+.say,.rv{border:2px solid var(--ink);background:transparent;color:var(--ink)}
+.say:hover,.rv:hover{background:var(--surface-2)}
+.say.playing{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.install{border:2px solid var(--ink);background:transparent;font-family:var(--head);text-transform:uppercase;font-size:13px;letter-spacing:.06em}
+.search,select{border:2px solid var(--ink);background:var(--surface)}
+.f{border:2px solid var(--ink);background:transparent;font-family:var(--head);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.f[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cat[aria-pressed="true"]{border:2px solid var(--ink);background:var(--surface-2)}
+.dot{border-radius:0}.dot.k{background:var(--ink)}.dot.n{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bar{height:12px;border-radius:0;background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bar .k{background:var(--ink)}.bar .l{background:var(--learn-solid)}
+.cat .bar{height:6px}
+.side h2{text-transform:uppercase;letter-spacing:.02em;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.row{border:2px solid var(--ink);border-left:8px solid var(--soft);background:var(--surface)}
+.row[data-s="k"]{border-left-color:var(--ink)}
+.row[data-s="l"]{border-left-color:var(--learn-solid)}
+.seg{border:2px solid var(--ink)}
+.seg button{font-family:var(--head);font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.05em;color:var(--ink)}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[data-s="k"][aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button[data-s="l"][aria-pressed="true"]{background:var(--learn-solid);color:var(--bg)}
+.empty{border:2px dashed var(--ink)}
+.sub{background:transparent;border:2px solid var(--ink);padding:0;gap:0}
+.sub button{font-family:var(--head);font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.06em;color:var(--ink)}
+.sub button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.opt{border:2px solid var(--ink)}
+.opt.right{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.opt.wrong{background:var(--learn);border-color:var(--learn-solid);color:var(--on-learn)}
+.eyebrow,.fact .k,.region-rail .zone,.pos{font-family:var(--head);font-weight:700}
+.region,.club{border:2px solid var(--ink)}
+.region-rail{border-right:2px solid var(--ink)}
+.club-head{border-bottom:2px solid var(--ink)}
+.form{border-radius:0}
+.form.top{background:var(--ink);color:var(--bg)}
+.form.up{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+.form.low{background:var(--learn);color:var(--on-learn)}
+.cap .bar i{background:var(--ink)}
+.nfl{border:1.5px dashed var(--ink);background:transparent}
+.prov{background:transparent;box-shadow:inset 0 0 0 1px var(--soft)}
+@media (max-width:760px){h1{font-size:34px}.big b{font-size:40px}}
 </style>
 </head>
 <body>
@@ -390,14 +473,16 @@ kbd{font-family:var(--body);font-size:11px;font-weight:700;border:1px solid curr
   </header>
 
   <section class="progress" id="progress" aria-label="Your progress">
-    <svg class="scene" viewBox="0 0 1000 150" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The Andes with a moai, a cow and a vineyard">
+    <svg class="scene" viewBox="0 0 1000 150" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A woodcut of the Andes with a moai, a cow and a vineyard">
+      <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="7" height="7" style="fill:var(--sky)"/><path d="M0 0v7" style="stroke:var(--andes);stroke-width:1.8"/></pattern></defs>
       <rect style="fill:var(--sky)" width="1000" height="150"/>
-      <circle style="fill:var(--sun)" cx="806" cy="40" r="20"/>
-      <polygon style="fill:var(--andes-far)" points="0,150 0,96 70,62 130,88 210,36 290,84 360,54 450,96 520,42 600,90 690,28 780,86 860,56 930,84 1000,62 1000,150"/>
-      <g style="fill:var(--snow)"><polygon points="210,36 193,57 204,53 211,62 219,53 229,57"/><polygon points="520,42 504,62 514,58 521,67 529,58 538,62"/><polygon points="690,28 672,50 684,46 691,56 699,46 710,50"/></g>
+      <g transform="translate(806 44)" style="fill:var(--sun)"><circle r="19"/><path d="M0-36l5 12h-10zM0 36l5-12h-10zM-36 0l12 5v-10zM36 0l-12 5v-10zM-25-25l12 4-8 8zM25 25l-12-4 8-8zM25-25l-4 12-8-8zM-25 25l4-12 8 8z"/></g>
+      <g style="fill:none;stroke:var(--andes);stroke-width:2;stroke-linecap:round"><path d="M40 30h60M60 40h50M880 22h70M900 32h40"/></g>
+      <polygon style="fill:url(#hatch);stroke:var(--andes);stroke-width:2.5;stroke-linejoin:round" points="0,150 0,96 70,62 130,88 210,36 290,84 360,54 450,96 520,42 600,90 690,28 780,86 860,56 930,84 1000,62 1000,150"/>
+      <g style="fill:var(--snow);stroke:var(--andes);stroke-width:2;stroke-linejoin:round"><polygon points="210,36 193,57 204,53 211,62 219,53 229,57"/><polygon points="520,42 504,62 514,58 521,67 529,58 538,62"/><polygon points="690,28 672,50 684,46 691,56 699,46 710,50"/></g>
       <polygon style="fill:var(--andes)" points="0,150 0,114 120,86 240,114 380,80 520,118 640,90 780,120 900,94 1000,112 1000,150"/>
-      <path style="fill:var(--leaf)" d="M0 150v-24c160-20 330-20 500-5s340 13 500-5v34z"/>
-      <g style="fill:none;stroke:var(--avo-skin);stroke-width:4;stroke-linecap:round;stroke-dasharray:10 9"><path d="M700 128h270"/><path d="M684 139h300"/></g>
+      <g style="fill:none;stroke:var(--sky);stroke-width:2;stroke-linecap:round"><path d="M110 96l-30 10M128 100l-24 9M370 90l-34 11M392 94l-26 10M630 100l-32 9M654 104l-22 8M890 104l-30 9"/><path d="M0 132c160-18 330-18 500-4s340 12 500-6"/></g>
+      <g style="fill:none;stroke:var(--sky);stroke-width:3;stroke-linecap:round;stroke-dasharray:10 9"><path d="M700 136h270"/><path d="M684 145h300"/></g>
       <use href="#i-moai" x="96" y="70" width="60" height="60"/>
       <use href="#i-moai" x="160" y="84" width="44" height="44"/>
       <use href="#i-cow" x="420" y="92" width="46" height="46"/>
@@ -1127,7 +1212,7 @@ async function connectDesktop(){
   try{ offer(await d.install.state()) }catch(e){}
 }
 function avocadoIcon(){
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#EDF0E7"/><g transform="translate(32 28) scale(3)"><path fill="#3F5A2A" d="M32 5c-9 0-14 9-15 18-1 7-6 11-6 20 0 11 9 17 21 17s21-6 21-17c0-9-5-13-6-20-1-9-6-18-15-18z"/><path fill="#D3DD8C" d="M32 10c-6 0-10 7-11 14-1 7-5 11-5 19 0 8 7 12 16 12s16-4 16-12c0-8-4-12-5-19-1-7-5-14-11-14z"/><circle fill="#7A4A2A" cx="32" cy="41" r="9.5"/></g></svg>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="#EFE7D6"/><g transform="translate(32 28) scale(3)"><path fill="#151311" d="M32 5c-9 0-14 9-15 18-1 7-6 11-6 20 0 11 9 17 21 17s21-6 21-17c0-9-5-13-6-20-1-9-6-18-15-18z"/><path fill="#F7F2E7" d="M32 10c-6 0-10 7-11 14-1 7-5 11-5 19 0 8 7 12 16 12s16-4 16-12c0-8-4-12-5-19-1-7-5-14-11-14z"/><circle fill="#B8281A" cx="32" cy="41" r="9.5"/></g></svg>';
   return new Promise((res,rej)=>{
     const img=new Image();
     img.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=256; c.getContext("2d").drawImage(img,0,0,256,256); res(c.toDataURL("image/png")) };
